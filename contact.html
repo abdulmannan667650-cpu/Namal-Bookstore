@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | NAMAL BOOK STORE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmCream: '#F7F3EA',
+            beige: { DEFAULT: '#E8DCC8', light: '#F2EADA' },
+            deepBrown: { DEFAULT: '#4A3426', hover: '#3b291e' },
+            darkCoffee: '#2D2118',
+            mutedGold: { DEFAULT: '#C6A15B', light: '#dfbe78' }
+          },
+          fontFamily: {
+            editorial: ['Cormorant Garamond', 'Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#F7F3EA] text-[#231F1C] flex flex-col min-h-screen">
+
+  <header class="sticky top-0 z-40 bg-[#F7F3EA]/95 backdrop-blur-md border-b border-[#E8DCC8] shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[#4A3426] text-[#C6A15B] flex items-center justify-center shadow-xs">
+          <i class="bi bi-book-half text-xl"></i>
+        </div>
+        <div>
+          <span class="font-editorial font-bold text-2xl tracking-tight text-[#2D2118] block leading-none">NAMAL</span>
+          <span class="text-[9px] uppercase font-bold tracking-[0.24em] text-[#C6A15B] block mt-0.5">Book Store</span>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-[#706357]">
+        <a href="index.html" class="hover:text-[#2D2118] transition-colors pb-1">Home</a>
+        <a href="shop.html" class="hover:text-[#2D2118] transition-colors pb-1">Catalog</a>
+        <a href="about.html" class="hover:text-[#2D2118] transition-colors pb-1">Our Story</a>
+        <a href="contact.html" class="text-[#2D2118] border-b border-[#4A3426] pb-1">Contact</a>
+        <a href="faq.html" class="hover:text-[#2D2118] transition-colors pb-1">FAQ</a>
+      </nav>
+      <a href="shop.html" class="btn btn-primary btn-sm">Explore Catalog</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-12 flex-1 w-full">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="section-eyebrow">Personalized Assistance</span>
+      <h1 class="text-4xl font-editorial font-bold text-[#2D2118] mt-2">Get in Touch with Us</h1>
+      <p class="text-xs text-[#706357] mt-2">Have a question regarding an edition, tracking your order, or requesting a title?</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white p-6 rounded-3xl border border-[#E8DCC8] shadow-xs flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#E8DCC8] text-[#4A3426] flex items-center justify-center text-xl flex-shrink-0">
+            <i class="bi bi-geo-alt"></i>
+          </div>
+          <div>
+            <h4 class="font-editorial font-bold text-lg text-[#2D2118]">Physical Store</h4>
+            <p class="text-xs text-[#706357] mt-0.5">Gulberg III, Main Boulevard, Lahore, Pakistan</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-[#E8DCC8] shadow-xs flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-[#E8DCC8] text-[#4A3426] flex items-center justify-center text-xl flex-shrink-0">
+            <i class="bi bi-whatsapp"></i>
+          </div>
+          <div>
+            <h4 class="font-editorial font-bold text-lg text-[#2D2118]">WhatsApp & Phone</h4>
+            <p class="text-xs text-[#706357] mt-0.5">+92 (300) 123-4567</p>
+            <a href="https://wa.me/923001234567" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#C6A15B] mt-2 hover:underline">
+              Chat on WhatsApp &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-[#2D2118] text-[#F7F3EA] p-6 rounded-3xl shadow-md space-y-2">
+          <h4 class="font-editorial font-bold text-base text-[#C6A15B]">Reading Room Hours</h4>
+          <p class="text-xs text-[#E8DCC8]/80">Monday – Saturday: 9:00 AM – 10:00 PM</p>
+          <p class="text-xs text-[#E8DCC8]/80">Sunday: 1:00 PM – 9:00 PM</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <form onsubmit="handleContact(event)" class="bg-white p-8 sm:p-10 rounded-3xl border border-[#E8DCC8] shadow-xs space-y-4">
+          <h3 class="font-editorial font-bold text-2xl text-[#2D2118] mb-2">Send an Inquiry</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-semibold text-[#706357]">
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Your Name *</label>
+              <input type="text" id="contact-name" required class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Email Address *</label>
+              <input type="email" id="contact-email" required class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+          </div>
+
+          <div class="text-xs font-semibold text-[#706357]">
+            <label class="block mb-1 text-[#2D2118]">Your Message *</label>
+            <textarea id="contact-msg" required rows="4" placeholder="How may we assist you?" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-full">
+            <i class="bi bi-send"></i> Send Inquiry
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-[#2D2118] text-[#E8DCC8] py-8 text-center text-xs border-t border-[#4A3426] mt-auto">
+    <p>&copy; 2026 NAMAL BOOK STORE — Where Every Book Begins a New Journey.</p>
+  </footer>
+
+  <script src="js/cart.js"></script>
+  <script>
+    function handleContact(e) {
+      e.preventDefault();
+      bookstore.showToast('Thank you! Your message has been sent to our literary team.', 'success');
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>

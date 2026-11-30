@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Catalog & Genres | NAMAL BOOK STORE</title>
+  <meta name="description" content="Browse authentic Urdu Novels, English Novels, Islamic Books, Self-Help, Fiction, Non-Fiction, and Special Deals at Namal Book Store.">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmCream: '#F7F3EA',
+            beige: { DEFAULT: '#E8DCC8', light: '#F2EADA' },
+            deepBrown: { DEFAULT: '#4A3426', hover: '#3b291e' },
+            darkCoffee: '#2D2118',
+            mutedGold: { DEFAULT: '#C6A15B', light: '#dfbe78' }
+          },
+          fontFamily: {
+            editorial: ['Cormorant Garamond', 'Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-[#F7F3EA] text-[#231F1C] flex flex-col min-h-screen antialiased">
+
+  <!-- TOP BAR -->
+  <aside aria-label="Announcement" class="bg-[#2D2118] text-[#E8DCC8] text-xs py-2 px-4 border-b border-[#4A3426]/50">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <span>Complimentary Delivery across Pakistan on orders over Rs. 2,999 • Code: <strong class="text-white">NAMAL10</strong></span>
+      <a href="tel:+923001234567" class="hover:text-[#C6A15B] transition-colors hidden sm:inline"><i class="bi bi-telephone"></i> +92 (300) 123-4567</a>
+    </div>
+  </aside>
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-40 bg-[#F7F3EA]/95 backdrop-blur-md border-b border-[#E8DCC8] shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+      
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-lg bg-[#4A3426] text-[#C6A15B] flex items-center justify-center shadow-xs">
+            <i class="bi bi-book-half text-xl"></i>
+          </div>
+          <div>
+            <span class="font-editorial font-bold text-2xl tracking-tight text-[#2D2118] block leading-none">NAMAL</span>
+            <span class="text-[9px] uppercase font-bold tracking-[0.24em] text-[#C6A15B] block mt-0.5">Book Store</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-[#706357]">
+        <a href="index.html" class="hover:text-[#2D2118] transition-colors pb-1">Home</a>
+        <a href="shop.html" class="text-[#2D2118] border-b border-[#4A3426] pb-1">Complete Catalog</a>
+        <a href="shop.html?category=urdu-novels" class="hover:text-[#2D2118] transition-colors pb-1">Urdu Novels</a>
+        <a href="shop.html?category=special-deals" class="hover:text-[#2D2118] transition-colors pb-1">Special Deals</a>
+        <a href="about.html" class="hover:text-[#2D2118] transition-colors pb-1">Our Story</a>
+        <a href="contact.html" class="hover:text-[#2D2118] transition-colors pb-1">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="openCartDrawer()" class="relative flex items-center gap-2 bg-[#4A3426] hover:bg-[#2D2118] text-[#F7F3EA] px-4 py-2.5 rounded-full shadow-xs">
+          <i class="bi bi-bag text-base"></i>
+          <span class="cart-count-badge bg-[#C6A15B] text-[#2D2118] font-bold text-[11px] px-1.5 py-0.2 rounded-full" style="display:none;">0</span>
+          <span class="text-xs font-semibold hidden sm:inline">Bag</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BREADCRUMB & BANNER -->
+  <div class="bg-white border-b border-[#E8DCC8] py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2 text-xs text-[#706357] mb-2 font-sans">
+        <a href="index.html" class="hover:underline">Home</a>
+        <span>/</span>
+        <span class="text-[#2D2118] font-semibold" id="breadcrumb-category">All Categories</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-editorial font-bold text-[#2D2118]" id="catalog-page-title">
+        The Literary Catalog
+      </h1>
+      <p class="text-xs text-[#706357] mt-1.5 max-w-2xl leading-relaxed" id="catalog-page-description">
+        Explore genuine publisher editions across Urdu Novels, English Novels, Islamic Books, Self-Help, Fiction, Non-Fiction, and Collector Sets.
+      </p>
+
+      <!-- Active Filter Tags Container -->
+      <div id="active-filter-tags" class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-[#E8DCC8] text-xs">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CATALOG CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full">
+    
+    <!-- Mobile Filter Toolbar Trigger -->
+    <div class="lg:hidden flex items-center justify-between mb-6 bg-white p-3.5 rounded-2xl border border-[#E8DCC8] shadow-xs">
+      <button type="button" onclick="openMobileFilters()" class="btn btn-outline btn-sm flex items-center gap-2">
+        <i class="bi bi-sliders"></i> Filters <span id="mobile-filter-badge" class="bg-[#4A3426] text-white px-1.5 py-0.2 rounded-full text-[10px] hidden">0</span>
+      </button>
+      <span class="text-xs text-[#706357]" id="mobile-results-count">Showing 0 books</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- =====================================================================
+           DESKTOP FILTER SIDEBAR (Compound Filters Engine)
+           ===================================================================== -->
+      <aside class="hidden lg:block space-y-6" id="desktop-filters-sidebar">
+        
+        <!-- 3, 4, 5. Search by Title, Author, Keywords -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E8DCC8] shadow-xs">
+          <h4 class="font-editorial font-bold text-lg text-[#2D2118] mb-3">Search Catalog</h4>
+          <div class="relative">
+            <input 
+              type="text" 
+              id="filter-search-input" 
+              placeholder="Search by title, author, or keyword..." 
+              class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl py-2.5 pl-9 pr-3 text-xs focus:outline-none focus:border-[#4A3426] text-[#2D2118]"
+              oninput="onSearchInput(this.value)"
+            >
+            <i class="bi bi-search absolute left-3 top-3 text-[#706357] text-xs"></i>
+          </div>
+          <p class="text-[10px] text-[#706357] mt-1.5">Searches book titles, authors, keywords, and synopsis.</p>
+        </div>
+
+        <!-- 6. Filter by Category -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E8DCC8] shadow-xs">
+          <h4 class="font-editorial font-bold text-lg text-[#2D2118] mb-3">Categories</h4>
+          <div class="space-y-2 text-xs text-[#706357]" id="filter-categories-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 7. Filter by Author -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E8DCC8] shadow-xs">
+          <h4 class="font-editorial font-bold text-lg text-[#2D2118] mb-3">Authors</h4>
+          <div class="space-y-2 text-xs text-[#706357] max-h-48 overflow-y-auto pr-1" id="filter-authors-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 8. Filter by Price Range -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E8DCC8] shadow-xs">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-editorial font-bold text-lg text-[#2D2118]">Price Range</h4>
+            <span id="price-slider-display" class="text-xs font-bold text-[#4A3426]">Rs. 1,000 - 5,500</span>
+          </div>
+          <input 
+            type="range" 
+            id="filter-price-slider" 
+            min="1000" 
+            max="5500" 
+            step="100" 
+            value="5500" 
+            class="w-full accent-[#4A3426]"
+            oninput="onPriceSliderChange(this.value)"
+          >
+          <div class="grid grid-cols-2 gap-2 mt-3 text-xs">
+            <div>
+              <label class="block text-[10px] text-[#706357] mb-0.5">Min Price</label>
+              <input type="number" id="filter-min-price" value="1000" min="500" max="5500" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded px-2 py-1 text-xs" onchange="applyCompoundFilters()">
+            </div>
+            <div>
+              <label class="block text-[10px] text-[#706357] mb-0.5">Max Price</label>
+              <input type="number" id="filter-max-price" value="5500" min="1000" max="6000" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded px-2 py-1 text-xs" onchange="applyCompoundFilters()">
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. Filter by Availability -->
+        <div class="bg-white p-5 rounded-2xl border border-[#E8DCC8] shadow-xs">
+          <h4 class="font-editorial font-bold text-lg text-[#2D2118] mb-3">Availability</h4>
+          <div class="space-y-2 text-xs text-[#706357]">
+            <label class="flex items-center gap-2 cursor-pointer hover:text-[#2D2118]">
+              <input type="radio" name="availability-filter" value="all" checked onchange="applyCompoundFilters()" class="accent-[#4A3426]">
+              <span>All Titles</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer hover:text-[#2D2118]">
+              <input type="radio" name="availability-filter" value="in-stock" onchange="applyCompoundFilters()" class="accent-[#4A3426]">
+              <span>In Stock Only</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer hover:text-[#2D2118]">
+              <input type="radio" name="availability-filter" value="out-of-stock" onchange="applyCompoundFilters()" class="accent-[#4A3426]">
+              <span>Out of Stock</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Reset Button -->
+        <button type="button" onclick="resetAllFilters()" class="btn btn-outline w-full text-xs py-2.5">
+          <i class="bi bi-arrow-counterclockwise"></i> Reset All Filters
+        </button>
+
+      </aside>
+
+      <!-- =====================================================================
+           RIGHT PRODUCT GRID & SORTING CONTROLS
+           ===================================================================== -->
+      <section class="lg:col-span-3 flex flex-col justify-between">
+        
+        <div>
+          <!-- Top Sorting & Counter Toolbar -->
+          <div class="bg-white p-4 rounded-2xl border border-[#E8DCC8] mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <span class="text-xs text-[#706357]" id="desktop-results-count">
+              Showing <strong id="count-start" class="text-[#2D2118]">1</strong>–<strong id="count-end" class="text-[#2D2118]">9</strong> of <strong id="count-total" class="text-[#2D2118]">16</strong> books
+            </span>
+
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+              <label for="sort-select" class="text-xs text-[#706357] font-semibold whitespace-nowrap">Sort By:</label>
+              <select 
+                id="sort-select" 
+                class="bg-[#F7F3EA] border border-[#E8DCC8] rounded-lg px-3 py-1.5 text-xs text-[#2D2118] focus:outline-none"
+                onchange="onSortChange(this.value)"
+              >
+                <option value="newest">Newest Releases</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="popularity">Popularity (Bestsellers & Rating)</option>
+              </select>
+
+              <select 
+                id="per-page-select" 
+                class="bg-[#F7F3EA] border border-[#E8DCC8] rounded-lg px-2.5 py-1.5 text-xs text-[#2D2118] focus:outline-none"
+                onchange="onPerPageChange(this.value)"
+                title="Items per page"
+              >
+                <option value="6">6 / page</option>
+                <option value="9" selected>9 / page</option>
+                <option value="12">12 / page</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Product Grid Container -->
+          <div id="catalog-products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+
+          <!-- Empty State Container -->
+          <div id="catalog-empty-container" class="hidden my-8"></div>
+        </div>
+
+        <!-- ===================================================================
+             14. PAGINATION CONTROLS
+             =================================================================== -->
+        <div id="pagination-wrapper" class="mt-12 pt-6 border-t border-[#E8DCC8] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-xs text-[#706357]" id="pagination-status">Page 1 of 2</div>
+          <div class="flex items-center gap-1.5" id="pagination-buttons"></div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       16. MOBILE FILTER DRAWER
+       ========================================================================= -->
+  <div id="mobile-filter-backdrop" class="drawer-backdrop" onclick="closeMobileFilters()"></div>
+  <aside id="mobile-filter-drawer" class="slide-drawer slide-drawer-left" aria-label="Filters Panel">
+    <div class="p-5 border-b border-[#E8DCC8] flex items-center justify-between bg-white">
+      <div class="flex items-center gap-2">
+        <i class="bi bi-sliders text-[#4A3426]"></i>
+        <h3 class="font-editorial font-bold text-lg text-[#2D2118]">Filter & Refine</h3>
+      </div>
+      <button type="button" onclick="closeMobileFilters()" class="text-[#706357] hover:text-[#2D2118]">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="p-6 flex-1 overflow-y-auto space-y-6" id="mobile-filters-body">
+      <!-- Cloned controls dynamically -->
+    </div>
+
+    <div class="p-4 border-t border-[#E8DCC8] bg-white flex gap-2">
+      <button type="button" onclick="resetAllFilters(); closeMobileFilters();" class="btn btn-outline btn-sm flex-1">
+        Clear All
+      </button>
+      <button type="button" onclick="closeMobileFilters()" class="btn btn-primary btn-sm flex-1">
+        Apply Filters
+      </button>
+    </div>
+  </aside>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#2D2118] text-[#E8DCC8] py-8 text-center text-xs border-t border-[#4A3426] mt-auto">
+    <p>&copy; 2026 NAMAL BOOK STORE — Where Every Book Begins a New Journey.</p>
+  </footer>
+
+  <!-- CART DRAWER & QUICK VIEW -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeCartDrawer()"></div>
+  <aside id="cart-drawer" class="slide-drawer slide-drawer-right">
+    <div class="p-4 border-b border-[#E8DCC8] flex items-center justify-between bg-white">
+      <h3 class="font-editorial font-bold text-lg text-[#2D2118]">Reading Bag</h3>
+      <button onclick="closeCartDrawer()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="cart-drawer-empty" class="p-8 text-center flex-1 flex flex-col items-center justify-center">
+      <h4 class="font-editorial font-bold text-lg">Your bag is empty</h4>
+    </div>
+    <div id="cart-drawer-filled" class="flex-1 flex flex-col overflow-hidden" style="display:none;">
+      <div id="cart-drawer-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t border-[#E8DCC8] bg-white space-y-3">
+        <div class="flex justify-between text-base font-bold text-[#2D2118]">
+          <span>Total:</span>
+          <span id="cart-drawer-total" class="font-editorial text-xl text-[#4A3426]">Rs. 0</span>
+        </div>
+        <a href="checkout.html" class="btn btn-primary w-full text-center py-2.5">Proceed to Checkout</a>
+      </div>
+    </div>
+  </aside>
+
+  <div id="quick-view-modal" class="drawer-backdrop flex items-center justify-center p-4" onclick="if(event.target === this) closeQuickView()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-[#E8DCC8] shadow-2xl relative overflow-hidden">
+      <button type="button" onclick="closeQuickView()" class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-[#F7F3EA] text-[#706357] flex items-center justify-center">
+        <i class="bi bi-x-lg text-sm"></i>
+      </button>
+      <div id="quick-view-content"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/supabase-store.js"></script>
+  <script>
+    // State management for compound filtering
+    const ShopState = {
+      allProducts: [],
+      filteredProducts: [],
+      search: '',
+      category: 'all',
+      author: 'all',
+      minPrice: 1000,
+      maxPrice: 5500,
+      availability: 'all',
+      sort: 'newest',
+      currentPage: 1,
+      perPage: 9
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Initial Skeletons
+      document.getElementById('catalog-products-grid').innerHTML = NamalUI.renderSkeletonCards(6);
+
+      // 2. Fetch from Supabase via store service
+      const data = await supabaseStore.fetchHomepageData();
+      ShopState.allProducts = (data.products && data.products.length > 0) ? data.products : PRODUCTS_DATA;
+
+      // 3. Hydrate Category list
+      buildCategoriesFilterList();
+
+      // 4. Hydrate Authors list dynamically from catalog
+      buildAuthorsFilterList();
+
+      // 5. Restore State from URL query parameters
+      restoreStateFromURL();
+
+      // 6. Execute compound filtering
+      applyCompoundFilters();
+
+      // 7. Clone sidebar into mobile drawer
+      setupMobileFiltersDrawer();
+    });
+
+    // Handle browser back/forward buttons
+    window.addEventListener('popstate', () => {
+      restoreStateFromURL();
+      applyCompoundFilters(false);
+    });
+
+    function restoreStateFromURL() {
+      const p = new URLSearchParams(window.location.search);
+      if (p.has('search')) ShopState.search = p.get('search');
+      if (p.has('category')) ShopState.category = p.get('category');
+      if (p.has('author')) ShopState.author = p.get('author');
+      if (p.has('min_price')) ShopState.minPrice = Number(p.get('min_price'));
+      if (p.has('max_price')) ShopState.maxPrice = Number(p.get('max_price'));
+      if (p.has('stock')) ShopState.availability = p.get('stock');
+      if (p.has('sort')) ShopState.sort = p.get('sort');
+      if (p.has('page')) ShopState.currentPage = Number(p.get('page')) || 1;
+
+      // Sync form controls
+      if (document.getElementById('filter-search-input')) {
+        document.getElementById('filter-search-input').value = ShopState.search;
+      }
+      if (document.getElementById('filter-min-price')) {
+        document.getElementById('filter-min-price').value = ShopState.minPrice;
+      }
+      if (document.getElementById('filter-max-price')) {
+        document.getElementById('filter-max-price').value = ShopState.maxPrice;
+      }
+      if (document.getElementById('filter-price-slider')) {
+        document.getElementById('filter-price-slider').value = ShopState.maxPrice;
+        document.getElementById('price-slider-display').textContent = `Rs. ${ShopState.minPrice.toLocaleString()} - ${ShopState.maxPrice.toLocaleString()}`;
+      }
+      if (document.getElementById('sort-select')) {
+        document.getElementById('sort-select').value = ShopState.sort;
+      }
+      const stockRadio = document.querySelector(`input[name="availability-filter"][value="${ShopState.availability}"]`);
+      if (stockRadio) stockRadio.checked = true;
+    }
+
+    function syncStateToURL() {
+      const p = new URLSearchParams();
+      if (ShopState.search) p.set('search', ShopState.search);
+      if (ShopState.category && ShopState.category !== 'all') p.set('category', ShopState.category);
+      if (ShopState.author && ShopState.author !== 'all') p.set('author', ShopState.author);
+      if (ShopState.minPrice > 1000) p.set('min_price', ShopState.minPrice);
+      if (ShopState.maxPrice < 5500) p.set('max_price', ShopState.maxPrice);
+      if (ShopState.availability !== 'all') p.set('stock', ShopState.availability);
+      if (ShopState.sort !== 'newest') p.set('sort', ShopState.sort);
+      if (ShopState.currentPage > 1) p.set('page', ShopState.currentPage);
+
+      const newUrl = window.location.pathname + (p.toString() ? '?' + p.toString() : '');
+      window.history.replaceState({}, '', newUrl);
+    }
+
+    function buildCategoriesFilterList() {
+      const container = document.getElementById('filter-categories-list');
+      if (!container) return;
+
+      container.innerHTML = CATEGORIES_DATA.map(c => `
+        <label class="flex items-center justify-between cursor-pointer hover:text-[#2D2118] p-1 rounded transition-colors ${ShopState.category === c.slug ? 'font-bold text-[#4A3426]' : ''}">
+          <div class="flex items-center gap-2">
+            <input 
+              type="radio" 
+              name="catalog-category-radio" 
+              value="${c.slug}" 
+              ${ShopState.category === c.slug ? 'checked' : ''} 
+              onchange="onCategoryChange('${c.slug}')" 
+              class="accent-[#4A3426]"
+            >
+            <span>${c.name}</span>
+          </div>
+          <span class="text-[11px] text-[#706357]">${c.count}</span>
+        </label>
+      `).join('');
+    }
+
+    function buildAuthorsFilterList() {
+      const container = document.getElementById('filter-authors-list');
+      if (!container) return;
+
+      // Extract unique authors with their book counts
+      const authorCounts = {};
+      ShopState.allProducts.forEach(p => {
+        authorCounts[p.author] = (authorCounts[p.author] || 0) + 1;
+      });
+
+      const authors = Object.keys(authorCounts).sort();
+
+      container.innerHTML = `
+        <label class="flex items-center justify-between cursor-pointer hover:text-[#2D2118] p-1 rounded transition-colors ${ShopState.author === 'all' ? 'font-bold text-[#4A3426]' : ''}">
+          <div class="flex items-center gap-2">
+            <input type="radio" name="author-radio" value="all" ${ShopState.author === 'all' ? 'checked' : ''} onchange="onAuthorChange('all')" class="accent-[#4A3426]">
+            <span>All Authors</span>
+          </div>
+          <span class="text-[11px] text-[#706357]">${ShopState.allProducts.length}</span>
+        </label>
+      ` + authors.map(auth => `
+        <label class="flex items-center justify-between cursor-pointer hover:text-[#2D2118] p-1 rounded transition-colors ${ShopState.author === auth ? 'font-bold text-[#4A3426]' : ''}">
+          <div class="flex items-center gap-2 truncate pr-2">
+            <input type="radio" name="author-radio" value="${auth}" ${ShopState.author === auth ? 'checked' : ''} onchange="onAuthorChange('${auth.replace(/'/g, "\\'")}')" class="accent-[#4A3426]">
+            <span class="truncate">${auth}</span>
+          </div>
+          <span class="text-[11px] text-[#706357]">${authorCounts[auth]}</span>
+        </label>
+      `).join('');
+    }
+
+    // Event Handlers for Filters
+    function onSearchInput(val) {
+      ShopState.search = (val || '').trim();
+      ShopState.currentPage = 1;
+      applyCompoundFilters();
+    }
+
+    function onCategoryChange(slug) {
+      ShopState.category = slug;
+      ShopState.currentPage = 1;
+      buildCategoriesFilterList();
+      applyCompoundFilters();
+    }
+
+    function onAuthorChange(author) {
+      ShopState.author = author;
+      ShopState.currentPage = 1;
+      buildAuthorsFilterList();
+      applyCompoundFilters();
+    }
+
+    function onPriceSliderChange(val) {
+      ShopState.maxPrice = Number(val);
+      document.getElementById('filter-max-price').value = val;
+      document.getElementById('price-slider-display').textContent = `Rs. ${ShopState.minPrice.toLocaleString()} - ${ShopState.maxPrice.toLocaleString()}`;
+      ShopState.currentPage = 1;
+      applyCompoundFilters();
+    }
+
+    function onSortChange(sort) {
+      ShopState.sort = sort;
+      applyCompoundFilters();
+    }
+
+    function onPerPageChange(perPage) {
+      ShopState.perPage = Number(perPage);
+      ShopState.currentPage = 1;
+      applyCompoundFilters();
+    }
+
+    // =========================================================================
+    // COMPOUND FILTER & SORTING ENGINE
+    // =========================================================================
+    function applyCompoundFilters(updateURL = true) {
+      // 1. Read controls
+      ShopState.minPrice = Number(document.getElementById('filter-min-price')?.value || 1000);
+      ShopState.maxPrice = Number(document.getElementById('filter-max-price')?.value || 5500);
+      ShopState.availability = document.querySelector('input[name="availability-filter"]:checked')?.value || 'all';
+
+      const q = ShopState.search.toLowerCase();
+      const cat = ShopState.category;
+      const auth = ShopState.author;
+
+      // 2. Multi-stage filtering
+      let results = ShopState.allProducts.filter(book => {
+        // A. Search by title, author, description, or keywords
+        const matchSearch = !q || 
+          book.title.toLowerCase().includes(q) ||
+          book.author.toLowerCase().includes(q) ||
+          (book.description && book.description.toLowerCase().includes(q)) ||
+          (book.keywords && book.keywords.some(k => k.toLowerCase().includes(q)));
+
+        // B. Category filter (Special Deals & Novel Sets support)
+        let matchCategory = true;
+        if (cat !== 'all') {
+          if (cat === 'special-deals') {
+            matchCategory = Boolean(book.originalPrice && book.originalPrice > book.price);
+          } else if (cat === 'urdu-novels') {
+            matchCategory = (book.categorySlug === 'urdu-novels' || book.category.toLowerCase().includes('urdu'));
+          } else if (cat === 'english-novels') {
+            matchCategory = (book.categorySlug === 'english-novels' || (book.category.toLowerCase().includes('english') && book.language === 'English'));
+          } else if (cat === 'islamic-books') {
+            matchCategory = (book.categorySlug === 'islamic-books' || book.category.toLowerCase().includes('islamic'));
+          } else if (cat === 'self-help-books') {
+            matchCategory = (book.categorySlug === 'self-help-books' || book.category.toLowerCase().includes('self-help'));
+          } else if (cat === 'fiction') {
+            matchCategory = (book.category.toLowerCase().includes('fiction') || book.categorySlug === 'fiction' || book.categorySlug === 'english-novels');
+          } else if (cat === 'non-fiction') {
+            matchCategory = (book.categorySlug === 'non-fiction' || book.category.toLowerCase().includes('non-fiction') || book.category.toLowerCase().includes('academic') || book.category.toLowerCase().includes('history'));
+          } else if (cat === 'novel-sets') {
+            matchCategory = (book.categorySlug === 'novel-sets' || book.title.toLowerCase().includes('set') || book.title.toLowerCase().includes('duo'));
+          } else {
+            matchCategory = (book.categorySlug === cat || book.category.toLowerCase() === cat.toLowerCase());
+          }
+        }
+
+        // C. Author filter
+        const matchAuthor = auth === 'all' || book.author.toLowerCase() === auth.toLowerCase();
+
+        // D. Price filter
+        const matchPrice = book.price >= ShopState.minPrice && book.price <= ShopState.maxPrice;
+
+        // E. Availability filter (Guarantees unavailable products are never shown as available)
+        const isAvailable = (book.stock > 0 && book.inStock !== false);
+        let matchAvailability = true;
+        if (ShopState.availability === 'in-stock') {
+          matchAvailability = isAvailable;
+        } else if (ShopState.availability === 'out-of-stock') {
+          matchAvailability = !isAvailable;
+        }
+
+        return matchSearch && matchCategory && matchAuthor && matchPrice && matchAvailability;
+      });
+
+      // 3. Sorting
+      if (ShopState.sort === 'newest') {
+        results.sort((a, b) => new Date(b.createdDate || 0) - new Date(a.createdDate || 0));
+      } else if (ShopState.sort === 'price-low') {
+        results.sort((a, b) => a.price - b.price);
+      } else if (ShopState.sort === 'price-high') {
+        results.sort((a, b) => b.price - a.price);
+      } else if (ShopState.sort === 'popularity') {
+        // Sort by actual popularity: Bestseller flag first, then rating, then reviews count
+        results.sort((a, b) => {
+          if (b.bestseller !== a.bestseller) return b.bestseller ? 1 : -1;
+          if (b.rating !== a.rating) return b.rating - a.rating;
+          return b.reviewsCount - a.reviewsCount;
+        });
+      }
+
+      ShopState.filteredProducts = results;
+
+      // 4. Update Header breadcrumbs and titles
+      updateHeaderMetadata();
+
+      // 5. Render active filter pills
+      renderActiveFilterTags();
+
+      // 6. Paginate and Render Grid
+      renderPaginatedGrid();
+
+      // 7. Sync URL query
+      if (updateURL) syncStateToURL();
+    }
+
+    function updateHeaderMetadata() {
+      const activeCatObj = CATEGORIES_DATA.find(c => c.slug === ShopState.category);
+      const catName = activeCatObj ? activeCatObj.name : 'All Categories';
+      document.getElementById('breadcrumb-category').textContent = catName;
+      document.getElementById('catalog-page-title').textContent = catName === 'All Books' ? 'The Literary Catalog' : catName;
+    }
+
+    function renderActiveFilterTags() {
+      const container = document.getElementById('active-filter-tags');
+      if (!container) return;
+
+      const tags = [];
+      if (ShopState.search) tags.push({ label: `Search: "${ShopState.search}"`, clear: () => onSearchInput('') });
+      if (ShopState.category !== 'all') {
+        const catObj = CATEGORIES_DATA.find(c => c.slug === ShopState.category);
+        tags.push({ label: `Category: ${catObj?.name || ShopState.category}`, clear: () => onCategoryChange('all') });
+      }
+      if (ShopState.author !== 'all') tags.push({ label: `Author: ${ShopState.author}`, clear: () => onAuthorChange('all') });
+      if (ShopState.maxPrice < 5500) tags.push({ label: `Max Price: Rs. ${ShopState.maxPrice}`, clear: () => onPriceSliderChange(5500) });
+      if (ShopState.availability !== 'all') tags.push({ label: `Availability: ${ShopState.availability}`, clear: () => {
+        document.querySelector('input[name="availability-filter"][value="all"]').checked = true;
+        applyCompoundFilters();
+      }});
+
+      if (tags.length === 0) {
+        container.innerHTML = `<span class="text-[#706357] text-[11px] italic">No active filters applied. Displaying complete collection.</span>`;
+        return;
+      }
+
+      container.innerHTML = tags.map((t, i) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8DCC8]/60 text-[#2D2118] font-semibold text-[11px]">
+          ${t.label}
+          <button type="button" onclick="clearSpecificTag(${i})" class="hover:text-[#8C2E2E]">&times;</button>
+        </span>
+      `).join('') + `
+        <button type="button" onclick="resetAllFilters()" class="text-xs text-[#8C2E2E] hover:underline font-bold ml-2">
+          Clear All
+        </button>
+      `;
+
+      window._activeTags = tags;
+    }
+
+    function clearSpecificTag(idx) {
+      if (window._activeTags && window._activeTags[idx]) {
+        window._activeTags[idx].clear();
+      }
+    }
+
+    // =========================================================================
+    // PAGINATION & GRID RENDERING
+    // =========================================================================
+    function renderPaginatedGrid() {
+      const grid = document.getElementById('catalog-products-grid');
+      const emptyCont = document.getElementById('catalog-empty-container');
+      const totalCount = ShopState.filteredProducts.length;
+
+      // Calculate slices
+      const totalPages = Math.ceil(totalCount / ShopState.perPage) || 1;
+      if (ShopState.currentPage > totalPages) ShopState.currentPage = 1;
+
+      const startIndex = (ShopState.currentPage - 1) * ShopState.perPage;
+      const endIndex = Math.min(startIndex + ShopState.perPage, totalCount);
+      const pageItems = ShopState.filteredProducts.slice(startIndex, endIndex);
+
+      // Counters readout
+      document.getElementById('count-start').textContent = totalCount > 0 ? (startIndex + 1) : 0;
+      document.getElementById('count-end').textContent = endIndex;
+      document.getElementById('count-total').textContent = totalCount;
+      document.getElementById('mobile-results-count').textContent = `Showing ${totalCount} books`;
+
+      // Handle Empty State
+      if (totalCount === 0) {
+        grid.innerHTML = '';
+        if (emptyCont) {
+          emptyCont.innerHTML = NamalUI.renderEmptyState({
+            title: 'No Matching Books Found',
+            description: 'No titles matched your combined filter criteria. Try expanding your price range, searching for another author, or clearing active filters.',
+            actionText: 'Reset Filters',
+            actionLink: 'javascript:resetAllFilters()'
+          });
+          emptyCont.classList.remove('hidden');
+        }
+        document.getElementById('pagination-wrapper').classList.add('hidden');
+        return;
+      }
+
+      if (emptyCont) emptyCont.classList.add('hidden');
+      document.getElementById('pagination-wrapper').classList.remove('hidden');
+
+      // Render product cards with full availability safeguards
+      grid.innerHTML = pageItems.map(b => NamalUI.renderProductCard(b)).join('');
+
+      // Build pagination buttons
+      renderPaginationControls(totalPages);
+    }
+
+    function renderPaginationControls(totalPages) {
+      const buttonsCont = document.getElementById('pagination-buttons');
+      const statusText = document.getElementById('pagination-status');
+      if (!buttonsCont) return;
+
+      statusText.textContent = `Page ${ShopState.currentPage} of ${totalPages}`;
+
+      let btnsHTML = `
+        <button 
+          type="button" 
+          onclick="goToPage(${ShopState.currentPage - 1})" 
+          class="btn btn-outline btn-sm px-2.5 ${ShopState.currentPage === 1 ? 'opacity-40 cursor-not-allowed' : ''}"
+          ${ShopState.currentPage === 1 ? 'disabled' : ''}
+          title="Previous Page"
+        >
+          <i class="bi bi-chevron-left"></i>
+        </button>
+      `;
+
+      for (let i = 1; i <= totalPages; i++) {
+        btnsHTML += `
+          <button 
+            type="button" 
+            onclick="goToPage(${i})" 
+            class="btn btn-sm px-3 ${ShopState.currentPage === i ? 'btn-primary' : 'btn-outline'}"
+          >
+            ${i}
+          </button>
+        `;
+      }
+
+      btnsHTML += `
+        <button 
+          type="button" 
+          onclick="goToPage(${ShopState.currentPage + 1})" 
+          class="btn btn-outline btn-sm px-2.5 ${ShopState.currentPage === totalPages ? 'opacity-40 cursor-not-allowed' : ''}"
+          ${ShopState.currentPage === totalPages ? 'disabled' : ''}
+          title="Next Page"
+        >
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      `;
+
+      buttonsCont.innerHTML = btnsHTML;
+    }
+
+    function goToPage(page) {
+      ShopState.currentPage = page;
+      applyCompoundFilters();
+      window.scrollTo({ top: 220, behavior: 'smooth' });
+    }
+
+    function resetAllFilters() {
+      ShopState.search = '';
+      ShopState.category = 'all';
+      ShopState.author = 'all';
+      ShopState.minPrice = 1000;
+      ShopState.maxPrice = 5500;
+      ShopState.availability = 'all';
+      ShopState.sort = 'newest';
+      ShopState.currentPage = 1;
+
+      // Reset controls
+      if (document.getElementById('filter-search-input')) document.getElementById('filter-search-input').value = '';
+      if (document.getElementById('filter-min-price')) document.getElementById('filter-min-price').value = 1000;
+      if (document.getElementById('filter-max-price')) document.getElementById('filter-max-price').value = 5500;
+      if (document.getElementById('filter-price-slider')) {
+        document.getElementById('filter-price-slider').value = 5500;
+        document.getElementById('price-slider-display').textContent = 'Rs. 1,000 - 5,500';
+      }
+      if (document.getElementById('sort-select')) document.getElementById('sort-select').value = 'newest';
+      const allStockRadio = document.querySelector('input[name="availability-filter"][value="all"]');
+      if (allStockRadio) allStockRadio.checked = true;
+
+      buildCategoriesFilterList();
+      buildAuthorsFilterList();
+      applyCompoundFilters();
+      bookstore.showToast('All filters have been reset.', 'info');
+    }
+
+    // =========================================================================
+    // MOBILE FILTER DRAWER HELPERS
+    // =========================================================================
+    function openMobileFilters() {
+      document.getElementById('mobile-filter-drawer')?.classList.add('active');
+      document.getElementById('mobile-filter-backdrop')?.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileFilters() {
+      document.getElementById('mobile-filter-drawer')?.classList.remove('active');
+      document.getElementById('mobile-filter-backdrop')?.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function setupMobileFiltersDrawer() {
+      const desktopSidebar = document.getElementById('desktop-filters-sidebar');
+      const mobileBody = document.getElementById('mobile-filters-body');
+      if (desktopSidebar && mobileBody) {
+        mobileBody.innerHTML = desktopSidebar.innerHTML;
+      }
+    }
+  </script>
+</body>
+</html>

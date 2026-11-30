@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Sign In | NAMAL BOOK STORE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmCream: '#F7F3EA',
+            beige: { DEFAULT: '#E8DCC8', light: '#F2EADA' },
+            deepBrown: { DEFAULT: '#4A3426', hover: '#3b291e' },
+            darkCoffee: '#2D2118',
+            mutedGold: { DEFAULT: '#C6A15B', light: '#dfbe78' }
+          },
+          fontFamily: {
+            editorial: ['Cormorant Garamond', 'Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-[#2D2118] text-[#F7F3EA] min-h-screen flex flex-col justify-between antialiased">
+
+  <!-- Header Banner -->
+  <header class="p-6 flex justify-between items-center max-w-6xl mx-auto w-full">
+    <a href="index.html" class="flex items-center gap-3 group">
+      <div class="w-9 h-9 rounded-lg bg-[#4A3426] text-[#C6A15B] flex items-center justify-center font-bold text-lg">
+        <i class="bi bi-book-half"></i>
+      </div>
+      <div>
+        <span class="font-editorial font-bold text-xl tracking-tight text-white block leading-none">NAMAL</span>
+        <span class="text-[8px] uppercase font-bold tracking-[0.25em] text-[#C6A15B] block">Book Store</span>
+      </div>
+    </a>
+    <a href="index.html" class="text-xs text-[#E8DCC8]/80 hover:text-white flex items-center gap-1.5 transition-colors">
+      <i class="bi bi-arrow-left"></i> Return to Store
+    </a>
+  </header>
+
+  <!-- Login Card Form -->
+  <main class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-[#F7F3EA] text-[#2D2118] p-8 sm:p-12 rounded-3xl border border-[#E8DCC8] shadow-2xl max-w-md w-full relative">
+      
+      <!-- Brand Emblem -->
+      <div class="text-center mb-8">
+        <div class="w-14 h-14 rounded-2xl bg-[#4A3426] text-[#C6A15B] flex items-center justify-center text-2xl mx-auto shadow-md mb-3">
+          <i class="bi bi-shield-lock"></i>
+        </div>
+        <span class="section-eyebrow mb-1">Administrative Console</span>
+        <h1 class="text-3xl font-editorial font-bold text-[#2D2118]">Staff Sign In</h1>
+        <p class="text-xs text-[#706357] mt-1">Authenticate with your verified bookstore credentials</p>
+      </div>
+
+      <!-- Error Alert Box -->
+      <div id="login-error-alert" class="hidden mb-6 p-4 rounded-xl bg-[#FDF4F4] border border-[#F0C4C4] text-[#8C2E2E] text-xs flex items-start gap-3">
+        <i class="bi bi-exclamation-octagon text-base mt-0.5 flex-shrink-0"></i>
+        <div id="login-error-text" class="leading-relaxed"></div>
+      </div>
+
+      <!-- Success Alert Box -->
+      <div id="login-success-alert" class="hidden mb-6 p-4 rounded-xl bg-[#E8F5E9] border border-[#C8E6C9] text-[#2E7D32] text-xs flex items-center gap-3">
+        <i class="bi bi-check-circle-fill text-base flex-shrink-0"></i>
+        <div id="login-success-text" class="font-semibold"></div>
+      </div>
+
+      <form id="admin-login-form" onsubmit="submitAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#2D2118] mb-1">Admin Email Address</label>
+          <div class="relative">
+            <input 
+              type="email" 
+              id="admin-email" 
+              required 
+              placeholder="admin@namal.pk" 
+              class="w-full bg-white border border-[#E8DCC8] rounded-xl py-3 pl-10 pr-3 text-xs focus:outline-none focus:border-[#4A3426] text-[#2D2118]"
+            >
+            <i class="bi bi-envelope absolute left-3.5 top-3.5 text-[#706357] text-xs"></i>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#2D2118] mb-1">Password</label>
+          <div class="relative">
+            <input 
+              type="password" 
+              id="admin-password" 
+              required 
+              placeholder="••••••••" 
+              class="w-full bg-white border border-[#E8DCC8] rounded-xl py-3 pl-10 pr-10 text-xs focus:outline-none focus:border-[#4A3426] text-[#2D2118]"
+            >
+            <i class="bi bi-key absolute left-3.5 top-3.5 text-[#706357] text-xs"></i>
+            <button 
+              type="button" 
+              onclick="togglePasswordVisibility()" 
+              class="absolute right-3.5 top-3 text-[#706357] hover:text-[#2D2118]"
+              title="Toggle password view"
+            >
+              <i id="eye-icon" class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button 
+            type="submit" 
+            id="login-submit-btn" 
+            class="btn btn-primary btn-lg w-full py-3.5 text-xs font-bold shadow-md flex items-center justify-center gap-2"
+          >
+            <span id="btn-text">Sign In to Dashboard</span>
+            <span id="btn-spinner" class="hidden">
+              <i class="bi bi-arrow-repeat animate-spin text-sm"></i> Authenticating...
+            </span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Security Notice -->
+      <div class="mt-6 pt-5 border-t border-[#E8DCC8] text-center space-y-2">
+        <p class="text-[11px] text-[#706357] flex items-center justify-center gap-1.5">
+          <i class="bi bi-shield-check text-[#4A3426]"></i> Verified against database <code class="font-mono bg-[#E8DCC8]/60 px-1 py-0.5 rounded text-[10px]">admin_roles</code>
+        </p>
+        <p class="text-[10px] text-[#706357]/80">
+          Default setup access: <strong class="text-[#2D2118]">admin@namal.pk</strong> / <strong class="text-[#2D2118]">namal2026</strong>
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="p-6 text-center text-xs text-[#E8DCC8]/60">
+    <p>&copy; 2026 NAMAL BOOK STORE — Where Every Book Begins a New Journey.</p>
+  </footer>
+
+  <script src="js/admin-auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check URL parameters for errors
+      const urlParams = new URLSearchParams(window.location.search);
+      const errorParam = urlParams.get('error');
+
+      if (errorParam === 'unauthorized') {
+        showError('You must sign in with an authorized administrator account to access the dashboard.');
+      } else if (errorParam === 'expired') {
+        showError('Your administrative session has expired. Please sign in again.');
+      }
+    });
+
+    function togglePasswordVisibility() {
+      const passInput = document.getElementById('admin-password');
+      const eyeIcon = document.getElementById('eye-icon');
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeIcon.className = 'bi bi-eye-slash';
+      } else {
+        passInput.type = 'password';
+        eyeIcon.className = 'bi bi-eye';
+      }
+    }
+
+    function showError(msg) {
+      const alert = document.getElementById('login-error-alert');
+      const text = document.getElementById('login-error-text');
+      text.textContent = msg;
+      alert.classList.remove('hidden');
+      document.getElementById('login-success-alert').classList.add('hidden');
+    }
+
+    function showSuccess(msg) {
+      const alert = document.getElementById('login-success-alert');
+      const text = document.getElementById('login-success-text');
+      text.textContent = msg;
+      alert.classList.remove('hidden');
+      document.getElementById('login-error-alert').classList.add('hidden');
+    }
+
+    async function submitAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value;
+      const pass = document.getElementById('admin-password').value;
+      const submitBtn = document.getElementById('login-submit-btn');
+      const btnText = document.getElementById('btn-text');
+      const btnSpinner = document.getElementById('btn-spinner');
+
+      btnText.classList.add('hidden');
+      btnSpinner.classList.remove('hidden');
+      submitBtn.disabled = true;
+
+      try {
+        const result = await adminAuth.login(email, pass);
+        showSuccess(`Authenticated as ${result.role}. Redirecting to dashboard...`);
+        setTimeout(() => {
+          window.location.href = 'admin.html';
+        }, 800);
+      } catch (err) {
+        showError(err.message || 'Authentication failed. Please verify your credentials.');
+        btnText.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

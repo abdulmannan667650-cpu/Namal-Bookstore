@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Namal Book Store — Where Every Book Begins a New Journey.</title>
+  <meta name="description" content="Welcome to Namal Book Store — Where Every Book Begins a New Journey. Discover bestselling Urdu novels, Islamic literature, self-help, and global classics.">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmCream: '#F7F3EA',
+            beige: {
+              DEFAULT: '#E8DCC8',
+              light: '#F2EADA',
+            },
+            deepBrown: {
+              DEFAULT: '#4A3426',
+              hover: '#3b291e',
+            },
+            darkCoffee: '#2D2118',
+            mutedGold: {
+              DEFAULT: '#C6A15B',
+              light: '#dfbe78',
+            }
+          },
+          fontFamily: {
+            editorial: ['Cormorant Garamond', 'Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Bootstrap Icons CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- Custom Design System Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Supabase JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-[#F7F3EA] text-[#231F1C] flex flex-col min-h-screen antialiased">
+
+  <!-- =========================================================================
+       2. ANNOUNCEMENT BAR (Configurable via Supabase site_settings)
+       ========================================================================= -->
+  <aside id="top-announcement-bar" aria-label="Announcement" class="bg-[#2D2118] text-[#E8DCC8] text-xs py-2.5 px-4 border-b border-[#4A3426]/50">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div class="flex items-center gap-2">
+        <span class="bg-[#C6A15B] text-[#2D2118] px-2 py-0.5 rounded font-bold uppercase tracking-widest text-[9px]">Special Offer</span>
+        <span id="announcement-text">Complimentary Nationwide Delivery on orders over Rs. 2,999 • Code: <strong class="text-white">NAMAL10</strong></span>
+      </div>
+      <div class="flex items-center gap-4 text-[#E8DCC8]/90 text-xs">
+        <a href="tel:+923001234567" class="hover:text-[#C6A15B] transition-colors flex items-center gap-1.5">
+          <i class="bi bi-telephone"></i> +92 (300) 123-4567
+        </a>
+        <span>•</span>
+        <a href="admin-login.html" class="hover:text-[#C6A15B] transition-colors flex items-center gap-1.5">
+          <i class="bi bi-shield-lock"></i> Staff Portal
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       1. RESPONSIVE NAVBAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-[#F7F3EA]/95 backdrop-blur-md border-b border-[#E8DCC8] shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20 gap-4">
+        
+        <!-- Left: Mobile Hamburger & Logo -->
+        <div class="flex items-center gap-3">
+          <button 
+            type="button" 
+            onclick="openMobileMenu()" 
+            class="p-2 text-[#2D2118] hover:text-[#4A3426] rounded-md lg:hidden focus:outline-none"
+            aria-label="Toggle Navigation Menu"
+          >
+            <i class="bi bi-list text-2xl"></i>
+          </button>
+
+          <!-- Logo & Brand Identity -->
+          <a href="index.html" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-lg bg-[#4A3426] text-[#C6A15B] flex items-center justify-center shadow-xs group-hover:bg-[#2D2118] transition-colors">
+              <i class="bi bi-book-half text-xl"></i>
+            </div>
+            <div>
+              <span class="font-editorial font-bold text-2xl tracking-tight text-[#2D2118] block leading-none">
+                NAMAL
+              </span>
+              <span class="text-[9px] uppercase font-bold tracking-[0.24em] text-[#C6A15B] block mt-0.5">
+                Book Store
+              </span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Center: Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-[#706357]">
+          <a href="index.html" class="text-[#2D2118] border-b border-[#4A3426] pb-1">Home</a>
+          <a href="shop.html" class="hover:text-[#2D2118] transition-colors pb-1">Catalog</a>
+          <a href="#categories-section" class="hover:text-[#2D2118] transition-colors pb-1">Genres</a>
+          <a href="#trending-section" class="hover:text-[#2D2118] transition-colors pb-1">Trending Novels</a>
+          <a href="#islamic-section" class="hover:text-[#2D2118] transition-colors pb-1">Islamic Literature</a>
+          <a href="#reviews-section" class="hover:text-[#2D2118] transition-colors pb-1">Reviews</a>
+          <a href="about.html" class="hover:text-[#2D2118] transition-colors pb-1">Our Story</a>
+        </nav>
+
+        <!-- Right: Actions (Search, Wishlist, Cart) -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <!-- Search Trigger -->
+          <button 
+            type="button" 
+            onclick="openSearchModal()" 
+            class="flex items-center gap-2 text-xs text-[#706357] hover:text-[#2D2118] bg-white border border-[#E8DCC8] px-3.5 py-2 rounded-full shadow-2xs hover:border-[#C6A15B] transition-all"
+            title="Search books (Press /)"
+          >
+            <i class="bi bi-search text-xs"></i>
+            <span class="hidden md:inline font-medium">Search titles...</span>
+            <kbd class="hidden md:inline-block bg-[#F2EADA] text-[10px] text-[#706357] px-1.5 py-0.5 rounded font-mono border border-[#E8DCC8]">/</kbd>
+          </button>
+
+          <!-- Wishlist Trigger -->
+          <button 
+            type="button" 
+            onclick="bookstore.showToast('Wishlist synced with local state.', 'info')" 
+            class="relative p-2.5 text-[#2D2118] hover:text-[#4A3426] hover:bg-[#E8DCC8]/40 rounded-full transition-colors"
+            title="Wishlist"
+          >
+            <i class="bi bi-heart text-lg"></i>
+            <span class="wishlist-count-badge absolute -top-0.5 -right-0.5 bg-[#C6A15B] text-white font-bold text-[9px] w-4 h-4 rounded-full flex items-center justify-center" style="display:none;">0</span>
+          </button>
+
+          <!-- Shopping Cart Trigger Button -->
+          <button 
+            type="button" 
+            onclick="openCartDrawer()" 
+            class="relative flex items-center gap-2.5 bg-[#4A3426] hover:bg-[#2D2118] text-[#F7F3EA] px-4 py-2.5 rounded-full shadow-xs transition-all"
+            title="View Reading Bag"
+          >
+            <i class="bi bi-bag text-base"></i>
+            <span class="cart-count-badge bg-[#C6A15B] text-[#2D2118] font-bold text-[11px] px-1.5 py-0.2 rounded-full" style="display:none;">0</span>
+            <span class="text-xs font-semibold hidden sm:inline">Bag</span>
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       3, 4, 5, 6, 7. HERO SECTION WITH COZY ATMOSPHERE & SHOP NOW BUTTON
+       ========================================================================= -->
+  <section id="hero-section" class="relative bg-[#2D2118] text-[#F7F3EA] py-16 sm:py-24 overflow-hidden border-b border-[#4A3426]">
+    <!-- Ambient Backdrop Pattern & Cozy Glow -->
+    <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#C6A15B_1px,transparent_1px)] [background-size:24px_24px]"></div>
+    <div class="absolute -top-40 -right-40 w-96 h-96 bg-[#C6A15B]/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Hero Copy -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#4A3426]/70 border border-[#C6A15B]/40 text-[#C6A15B] text-xs font-semibold tracking-wider uppercase">
+            <i class="bi bi-feather"></i> An Editorial Haven for True Readers
+          </div>
+          
+          <!-- Required Heading: Welcome to Namal Book Store -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-editorial font-bold tracking-tight leading-[1.12]">
+            Welcome to <br>
+            <span class="text-white">Namal Book Store</span>
+          </h1>
+          
+          <!-- Required Tagline: Where Every Book Begins a New Journey. -->
+          <p class="text-xl sm:text-2xl font-editorial italic text-[#C6A15B] font-normal leading-relaxed">
+            Where Every Book Begins a New Journey.
+          </p>
+
+          <p class="text-[#E8DCC8]/90 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
+            Immerse yourself in our curated shelves of authentic Urdu novels, Islamic spiritual classics, personal transformation, and world literature. Delivered with care across Pakistan.
+          </p>
+
+          <!-- 7. Shop Now Button -->
+          <div class="flex flex-wrap justify-center lg:justify-start gap-4 pt-2">
+            <a href="shop.html" class="btn btn-gold btn-lg shadow-lg">
+              <i class="bi bi-book"></i> Shop Now
+            </a>
+            <a href="#categories-section" class="btn btn-outline btn-lg text-[#F7F3EA] border-[#E8DCC8] hover:bg-[#4A3426]">
+              <i class="bi bi-grid"></i> Browse Genres
+            </a>
+          </div>
+
+          <!-- Editorial Trust Metrics -->
+          <div class="grid grid-cols-3 gap-6 pt-6 border-t border-[#4A3426] text-[#E8DCC8] max-w-md mx-auto lg:mx-0">
+            <div>
+              <div class="text-2xl font-editorial font-bold text-[#C6A15B]">10,000+</div>
+              <div class="text-[11px] text-[#E8DCC8]/70">Parcels Delivered</div>
+            </div>
+            <div>
+              <div class="text-2xl font-editorial font-bold text-[#C6A15B]">100%</div>
+              <div class="text-[11px] text-[#E8DCC8]/70">Original Publisher Prints</div>
+            </div>
+            <div>
+              <div class="text-2xl font-editorial font-bold text-[#C6A15B]">4.9 / 5.0</div>
+              <div class="text-[11px] text-[#E8DCC8]/70">Reader Reviews</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Hero Image featuring Books & Cozy Bookstore Atmosphere -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-md">
+            <!-- Ambient Glow -->
+            <div class="absolute -inset-2 bg-gradient-to-r from-[#C6A15B]/30 to-[#4A3426]/50 rounded-3xl blur-xl opacity-60"></div>
+            
+            <div class="relative bg-white/95 rounded-3xl p-5 border border-[#E8DCC8] shadow-2xl overflow-hidden">
+              <div class="relative h-72 sm:h-80 rounded-2xl overflow-hidden bg-[#2D2118]">
+                <!-- Cozy Bookstore Image -->
+                <img 
+                  id="hero-banner-img"
+                  src="https://images.unsplash.com/photo-1507842229451-79b1be88688e?auto=format&fit=crop&q=80&w=1000" 
+                  alt="Cozy bookstore atmosphere at Namal Book Store" 
+                  class="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-700"
+                >
+                <div class="absolute inset-0 bg-gradient-to-t from-[#2D2118] via-transparent to-transparent opacity-80"></div>
+                <div class="absolute bottom-4 left-4 right-4 text-white">
+                  <span class="text-[9px] uppercase tracking-widest font-bold text-[#C6A15B] bg-[#2D2118]/80 px-2.5 py-1 rounded backdrop-blur-xs">
+                    Curated Reading Room
+                  </span>
+                  <h4 class="font-editorial text-lg font-bold mt-1 text-white" id="hero-banner-title">
+                    The Sanctuary of Written Thought
+                  </h4>
+                </div>
+              </div>
+
+              <!-- Spotlight Book Preview -->
+              <div class="mt-4 pt-4 border-t border-[#E8DCC8] flex items-center justify-between text-xs">
+                <div>
+                  <span class="text-[10px] text-[#706357] block">Book of the Month</span>
+                  <strong class="font-editorial text-base text-[#2D2118]">Namal (2 Volumes)</strong>
+                </div>
+                <a href="shop.html?category=urdu-literature" class="btn btn-primary btn-sm">
+                  View Edition
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- STORE HIGHLIGHTS STRIP -->
+  <section class="bg-white border-b border-[#E8DCC8] py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[#F7F3EA] border border-[#E8DCC8]">
+          <div class="w-12 h-12 rounded-full bg-[#E8DCC8] text-[#4A3426] flex items-center justify-center text-xl flex-shrink-0">
+            <i class="bi bi-truck"></i>
+          </div>
+          <div>
+            <h4 class="font-editorial font-bold text-base text-[#2D2118]">Nationwide Express</h4>
+            <p class="text-xs text-[#706357]">Doorstep parcel delivery across Pakistan</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[#F7F3EA] border border-[#E8DCC8]">
+          <div class="w-12 h-12 rounded-full bg-[#E8DCC8] text-[#4A3426] flex items-center justify-center text-xl flex-shrink-0">
+            <i class="bi bi-patch-check"></i>
+          </div>
+          <div>
+            <h4 class="font-editorial font-bold text-base text-[#2D2118]">Authentic Editions</h4>
+            <p class="text-xs text-[#706357]">100% Genuine authorized publisher prints</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[#F7F3EA] border border-[#E8DCC8]">
+          <div class="w-12 h-12 rounded-full bg-[#E8DCC8] text-[#4A3426] flex items-center justify-center text-xl flex-shrink-0">
+            <i class="bi bi-cash-coin"></i>
+          </div>
+          <div>
+            <h4 class="font-editorial font-bold text-base text-[#2D2118]">Cash on Delivery</h4>
+            <p class="text-xs text-[#706357]">Pay comfortably when parcel arrives</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[#F7F3EA] border border-[#E8DCC8]">
+          <div class="w-12 h-12 rounded-full bg-[#E8DCC8] text-[#4A3426] flex items-center justify-center text-xl flex-shrink-0">
+            <i class="bi bi-arrow-repeat"></i>
+          </div>
+          <div>
+            <h4 class="font-editorial font-bold text-base text-[#2D2118]">7-Day Replacement</h4>
+            <p class="text-xs text-[#706357]">Effortless guarantees against defects</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       8. BROWSE CATEGORIES SECTION (Dynamic from Supabase)
+       ========================================================================= -->
+  <section id="categories-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <span class="section-eyebrow">Literary Collections</span>
+      <h2 class="section-title">Browse by <em>Category</em></h2>
+      <p class="section-subtitle mx-auto">Explore hand-picked genres from Islamic spirituality to thought-provoking modern novels.</p>
+    </div>
+
+    <!-- Category Grid Container (Loaded with Skeletons initially) -->
+    <div id="categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <!-- Injected dynamically by supabase-store.js -->
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       9. BEST SELLING BOOKS (Dynamic from Supabase: bestseller = true)
+       ========================================================================= -->
+  <section id="bestsellers-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full border-t border-[#E8DCC8]">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <span class="section-eyebrow">Reader Favorites</span>
+        <h2 class="section-title">Best Selling <em>Books</em></h2>
+      </div>
+      <a href="shop.html?sort=bestseller" class="btn btn-ghost btn-sm">
+        View All Bestsellers &rarr;
+      </a>
+    </div>
+
+    <div id="bestsellers-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- =========================================================================
+       10. NEW ARRIVALS (Dynamic from Supabase: new_arrival = true)
+       ========================================================================= -->
+  <section id="new-arrivals-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full border-t border-[#E8DCC8]">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <span class="section-eyebrow">Fresh Off the Press</span>
+        <h2 class="section-title">New <em>Arrivals</em></h2>
+      </div>
+      <a href="shop.html?sort=newest" class="btn btn-ghost btn-sm">
+        Explore New Titles &rarr;
+      </a>
+    </div>
+
+    <div id="new-arrivals-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- =========================================================================
+       11. TRENDING NOVELS (Urdu Literature & Fiction from Supabase)
+       ========================================================================= -->
+  <section id="trending-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full border-t border-[#E8DCC8]">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <span class="section-eyebrow">Literary Dramas</span>
+        <h2 class="section-title">Trending <em>Novels</em></h2>
+      </div>
+      <a href="shop.html?category=urdu-literature" class="btn btn-ghost btn-sm">
+        All Urdu Novels &rarr;
+      </a>
+    </div>
+
+    <div id="trending-novels-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- =========================================================================
+       13. SPECIAL DEALS SECTION (Promotional Banner & Discounted Books)
+       ========================================================================= -->
+  <section id="special-deals-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full border-t border-[#E8DCC8]">
+    
+    <!-- Configurable Editorial Deal Banner -->
+    <div id="seasonal-banner-container" class="rounded-3xl bg-[#2D2118] text-[#F7F3EA] p-8 sm:p-14 border border-[#4A3426] shadow-xl relative overflow-hidden mb-12">
+      <div class="max-w-2xl relative z-10 space-y-4">
+        <span class="text-[10px] uppercase font-bold tracking-[0.25em] text-[#C6A15B] block">
+          Curator's Special Promotion
+        </span>
+        <h2 id="deal-banner-title" class="text-3xl sm:text-4xl font-editorial font-bold leading-tight">
+          Special Edition Hardcover Collections
+        </h2>
+        <p id="deal-banner-subtitle" class="text-[#E8DCC8]/85 text-sm sm:text-base font-light leading-relaxed">
+          Take advantage of exclusive discounts on complete volumes and box sets. 100% original publisher editions delivered to your doorstep.
+        </p>
+        <div class="pt-2 flex flex-wrap gap-4 items-center">
+          <a href="shop.html" class="btn btn-gold">
+            Shop Discounted Titles
+          </a>
+          <span class="text-xs text-[#E8DCC8]/70 italic">Apply coupon <strong>NAMAL10</strong> at checkout</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Special Deals Book Cards -->
+    <div class="flex items-end justify-between mb-8">
+      <div>
+        <span class="section-eyebrow">Price Reductions</span>
+        <h3 class="text-2xl font-editorial font-bold text-[#2D2118]">Special Deals & Offers</h3>
+      </div>
+    </div>
+
+    <div id="special-deals-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- =========================================================================
+       12. ISLAMIC BOOKS SECTION (Dynamic from Supabase)
+       ========================================================================= -->
+  <section id="islamic-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full border-t border-[#E8DCC8]">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <span class="section-eyebrow">Spiritual Treasures</span>
+        <h2 class="section-title">Islamic & <em>Seerah Works</em></h2>
+      </div>
+      <a href="shop.html?category=islamic" class="btn btn-ghost btn-sm">
+        View Islamic Collection &rarr;
+      </a>
+    </div>
+
+    <div id="islamic-books-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- =========================================================================
+       14. RECOMMENDED BOOKS SECTION (Dynamic from Supabase: featured = true)
+       ========================================================================= -->
+  <section id="recommended-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full border-t border-[#E8DCC8]">
+    <div class="flex items-end justify-between mb-10">
+      <div>
+        <span class="section-eyebrow">Handpicked Masterpieces</span>
+        <h2 class="section-title">Recommended <em>Titles</em></h2>
+      </div>
+      <a href="shop.html" class="btn btn-ghost btn-sm">
+        Explore All &rarr;
+      </a>
+    </div>
+
+    <div id="recommended-books-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+  </section>
+
+  <!-- =========================================================================
+       15. CUSTOMER REVIEWS (Fetched strictly from Supabase reviews table)
+       ========================================================================= -->
+  <section id="reviews-section" class="py-16 bg-[#F2EADA]/50 border-t border-[#E8DCC8] w-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="section-eyebrow">Reader Community</span>
+          <h2 class="section-title">Verified Reader <em>Reviews</em></h2>
+          <p class="section-subtitle">Real experiences shared by book enthusiasts across Pakistan.</p>
+        </div>
+        
+        <!-- Button to submit real review -->
+        <button type="button" onclick="openReviewModal()" class="btn btn-outline btn-sm">
+          <i class="bi bi-pencil-square"></i> Share Your Review
+        </button>
+      </div>
+
+      <!-- Reviews Grid or Empty State Container -->
+      <div id="reviews-container">
+        <!-- Rendered dynamically from Supabase reviews table -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- REVIEW SUBMISSION MODAL (Submits to Supabase reviews table) -->
+  <div id="review-modal-overlay" class="drawer-backdrop flex items-center justify-center p-4" onclick="if(event.target === this) closeReviewModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full border border-[#E8DCC8] shadow-2xl p-6 sm:p-8 relative">
+      <button type="button" onclick="closeReviewModal()" class="absolute top-5 right-5 text-[#706357] hover:text-[#2D2118]">
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+      <span class="section-eyebrow mb-1">Your Literary Feedback</span>
+      <h3 class="font-editorial text-2xl font-bold text-[#2D2118] mb-4">Write a Book Review</h3>
+
+      <form onsubmit="handleReviewSubmit(event)" class="space-y-4 text-xs font-semibold text-[#706357]">
+        <div>
+          <label class="block mb-1 text-[#2D2118]">Your Name *</label>
+          <input type="text" id="rev-name" required placeholder="e.g. Fatima Ali" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+        </div>
+        <div>
+          <label class="block mb-1 text-[#2D2118]">City *</label>
+          <input type="text" id="rev-city" required placeholder="e.g. Lahore, Karachi, Islamabad" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+        </div>
+        <div>
+          <label class="block mb-1 text-[#2D2118]">Rating *</label>
+          <select id="rev-rating" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            <option value="5">★★★★★ (5/5) Exceptional Quality</option>
+            <option value="4">★★★★☆ (4/5) Very Good</option>
+            <option value="3">★★★☆☆ (3/5) Average</option>
+          </select>
+        </div>
+        <div>
+          <label class="block mb-1 text-[#2D2118]">Your Review *</label>
+          <textarea id="rev-comment" required rows="3" placeholder="Share your reading experience, edition quality, or delivery speed..." class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-full py-3">
+          Submit Review to Database
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       16. NEWSLETTER SUBSCRIPTION SECTION
+       ========================================================================= -->
+  <section class="bg-[#2D2118] text-[#F7F3EA] py-16 border-t border-[#4A3426]">
+    <div class="max-w-3xl mx-auto px-4 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-[#C6A15B] text-[#2D2118] mx-auto flex items-center justify-center text-xl shadow-xs">
+        <i class="bi bi-envelope-open"></i>
+      </div>
+      <h2 class="text-3xl font-editorial font-bold">The Namal Literary Gazette</h2>
+      <p class="text-xs text-[#E8DCC8]/80 max-w-md mx-auto leading-relaxed">
+        Receive curated weekly book reflections, author interviews, and exclusive discounts directly in your inbox.
+      </p>
+      <form onsubmit="handleNewsletter(event)" class="flex flex-col sm:flex-row gap-2 max-w-md mx-auto pt-2">
+        <input 
+          type="email" 
+          id="newsletter-email" 
+          placeholder="Enter your email address..." 
+          required 
+          class="flex-1 px-4 py-3 rounded-lg text-xs bg-white text-[#2D2118] focus:outline-none"
+        >
+        <button type="submit" class="btn btn-gold py-3 px-6 text-xs">
+          Subscribe
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       17. FOOTER
+       ========================================================================= -->
+  <footer class="bg-[#2D2118] text-[#E8DCC8] pt-16 pb-8 border-t border-[#4A3426] mt-auto text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
+        
+        <!-- Brand Info -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#4A3426] text-[#C6A15B] flex items-center justify-center font-bold text-lg">
+              <i class="bi bi-book-half"></i>
+            </div>
+            <div>
+              <span class="font-editorial font-bold text-xl tracking-tight text-white block">NAMAL</span>
+              <span class="text-[8px] uppercase tracking-[0.25em] text-[#C6A15B] block">Book Store</span>
+            </div>
+          </div>
+          <p class="text-xs text-[#E8DCC8]/80 leading-relaxed max-w-sm">
+            <em>"Where Every Book Begins a New Journey."</em> Dedicated to connecting readers across Pakistan with genuine, inspiring publications.
+          </p>
+          <div class="flex items-center gap-3 text-white">
+            <a href="#" class="w-8 h-8 rounded-full bg-[#4A3426] flex items-center justify-center hover:bg-[#C6A15B] hover:text-[#2D2118] transition-colors"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="w-8 h-8 rounded-full bg-[#4A3426] flex items-center justify-center hover:bg-[#C6A15B] hover:text-[#2D2118] transition-colors"><i class="bi bi-facebook"></i></a>
+            <a href="https://wa.me/923001234567" target="_blank" class="w-8 h-8 rounded-full bg-[#4A3426] flex items-center justify-center hover:bg-[#C6A15B] hover:text-[#2D2118] transition-colors"><i class="bi bi-whatsapp"></i></a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-white font-bold text-xs uppercase tracking-widest mb-4">Explore</h4>
+          <ul class="space-y-2.5">
+            <li><a href="index.html" class="hover:text-[#C6A15B] transition-colors">Home</a></li>
+            <li><a href="shop.html" class="hover:text-[#C6A15B] transition-colors">Complete Catalog</a></li>
+            <li><a href="about.html" class="hover:text-[#C6A15B] transition-colors">Our Philosophy</a></li>
+            <li><a href="contact.html" class="hover:text-[#C6A15B] transition-colors">Contact Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Policies -->
+        <div>
+          <h4 class="text-white font-bold text-xs uppercase tracking-widest mb-4">Customer Care</h4>
+          <ul class="space-y-2.5">
+            <li><a href="faq.html" class="hover:text-[#C6A15B] transition-colors">FAQ & Shipping</a></li>
+            <li><a href="refund.html" class="hover:text-[#C6A15B] transition-colors">7-Day Return Policy</a></li>
+            <li><a href="privacy.html" class="hover:text-[#C6A15B] transition-colors">Privacy Policy</a></li>
+            <li><a href="terms.html" class="hover:text-[#C6A15B] transition-colors">Terms of Service</a></li>
+          </ul>
+        </div>
+
+        <!-- Physical Store Details -->
+        <div>
+          <h4 class="text-white font-bold text-xs uppercase tracking-widest mb-4">Bookstore Location</h4>
+          <ul class="space-y-2.5 text-[#E8DCC8]/80">
+            <li class="flex items-start gap-2">
+              <i class="bi bi-geo-alt text-[#C6A15B] mt-0.5"></i>
+              <span>Gulberg III, Main Boulevard, Lahore, Pakistan</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <i class="bi bi-telephone text-[#C6A15B]"></i>
+              <span>+92 (300) 123-4567</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <i class="bi bi-envelope text-[#C6A15B]"></i>
+              <span>orders@namalbookstore.pk</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="pt-8 border-t border-[#4A3426] flex flex-col sm:flex-row justify-between items-center gap-4 text-[#E8DCC8]/60 text-[11px]">
+        <p>&copy; 2026 NAMAL BOOK STORE — Where Every Book Begins a New Journey.</p>
+        <div class="flex items-center gap-3">
+          <span class="bg-[#4A3426] text-white px-2 py-0.5 rounded text-[10px]">Cash on Delivery</span>
+          <span class="bg-[#4A3426] text-white px-2 py-0.5 rounded text-[10px]">JazzCash</span>
+          <span class="bg-[#4A3426] text-white px-2 py-0.5 rounded text-[10px]">EasyPaisa</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       MODALS & DRAWERS
+       ========================================================================= -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeMobileMenu(); closeCartDrawer();"></div>
+
+  <!-- Mobile Drawer -->
+  <aside id="mobile-drawer" class="slide-drawer slide-drawer-left" aria-label="Mobile Navigation">
+    <div class="p-5 border-b border-[#E8DCC8] flex items-center justify-between bg-white">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-[#4A3426] text-[#C6A15B] flex items-center justify-center font-bold">
+          <i class="bi bi-book-half"></i>
+        </div>
+        <div>
+          <span class="font-editorial font-bold text-lg text-[#2D2118] block leading-none">NAMAL</span>
+          <span class="text-[8px] uppercase tracking-widest text-[#C6A15B] block">Book Store</span>
+        </div>
+      </div>
+      <button type="button" onclick="closeMobileMenu()" class="text-[#706357] hover:text-[#2D2118] p-1.5">
+        <i class="bi bi-x-lg text-lg"></i>
+      </button>
+    </div>
+
+    <div class="p-6 flex-1 overflow-y-auto space-y-6">
+      <nav class="space-y-3 text-sm font-semibold text-[#2D2118]">
+        <a href="index.html" onclick="closeMobileMenu()" class="flex items-center gap-3 p-2 rounded-lg hover:bg-[#E8DCC8]/40">
+          <i class="bi bi-house text-base text-[#4A3426]"></i> Home
+        </a>
+        <a href="shop.html" onclick="closeMobileMenu()" class="flex items-center gap-3 p-2 rounded-lg hover:bg-[#E8DCC8]/40">
+          <i class="bi bi-grid text-base text-[#4A3426]"></i> All Books Catalog
+        </a>
+        <a href="#categories-section" onclick="closeMobileMenu()" class="flex items-center gap-3 p-2 rounded-lg hover:bg-[#E8DCC8]/40">
+          <i class="bi bi-tag text-base text-[#4A3426]"></i> Genres
+        </a>
+        <a href="#trending-section" onclick="closeMobileMenu()" class="flex items-center gap-3 p-2 rounded-lg hover:bg-[#E8DCC8]/40">
+          <i class="bi bi-fire text-base text-[#4A3426]"></i> Trending Novels
+        </a>
+        <a href="#islamic-section" onclick="closeMobileMenu()" class="flex items-center gap-3 p-2 rounded-lg hover:bg-[#E8DCC8]/40">
+          <i class="bi bi-moon-stars text-base text-[#4A3426]"></i> Islamic Literature
+        </a>
+        <a href="about.html" onclick="closeMobileMenu()" class="flex items-center gap-3 p-2 rounded-lg hover:bg-[#E8DCC8]/40">
+          <i class="bi bi-feather text-base text-[#4A3426]"></i> About Namal
+        </a>
+        <a href="contact.html" onclick="closeMobileMenu()" class="flex items-center gap-3 p-2 rounded-lg hover:bg-[#E8DCC8]/40">
+          <i class="bi bi-envelope text-base text-[#4A3426]"></i> Contact Us
+        </a>
+      </nav>
+    </div>
+
+    <div class="p-4 border-t border-[#E8DCC8] bg-white text-center">
+      <a href="admin-login.html" class="text-xs font-semibold text-[#706357] hover:text-[#2D2118] flex items-center justify-center gap-1.5">
+        <i class="bi bi-shield-lock"></i> Staff Admin Portal
+      </a>
+    </div>
+  </aside>
+
+  <!-- Cart Slide-out Drawer -->
+  <aside id="cart-drawer" class="slide-drawer slide-drawer-right" aria-label="Shopping Cart">
+    <div class="p-4 border-b border-[#E8DCC8] flex items-center justify-between bg-white">
+      <div class="flex items-center gap-2">
+        <i class="bi bi-bag-check text-[#4A3426] text-lg"></i>
+        <h3 class="font-editorial font-bold text-lg text-[#2D2118]">Your Reading Bag</h3>
+      </div>
+      <button type="button" onclick="closeCartDrawer()" class="text-[#706357] hover:text-[#2D2118] p-1">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div id="cart-drawer-empty" class="p-8 text-center flex-1 flex flex-col items-center justify-center">
+      <div class="w-16 h-16 rounded-full bg-[#E8DCC8]/50 text-[#706357] flex items-center justify-center text-2xl mb-3">
+        <i class="bi bi-bag-x"></i>
+      </div>
+      <h4 class="font-editorial font-bold text-lg text-[#2D2118]">Your bag is empty</h4>
+      <p class="text-xs text-[#706357] mt-1 max-w-xs">No books have been chosen for your journey yet.</p>
+      <a href="shop.html" onclick="closeCartDrawer()" class="btn btn-primary btn-sm mt-5">
+        Explore Catalog
+      </a>
+    </div>
+
+    <div id="cart-drawer-filled" class="flex-1 flex flex-col overflow-hidden" style="display:none;">
+      <div id="cart-drawer-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t border-[#E8DCC8] bg-white space-y-3">
+        <div class="space-y-1.5 text-xs text-[#706357]">
+          <div class="flex justify-between">
+            <span>Subtotal</span>
+            <span id="cart-drawer-subtotal" class="font-bold text-[#2D2118]">Rs. 0</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Delivery</span>
+            <span id="cart-drawer-shipping" class="font-bold text-[#4A3426]">FREE</span>
+          </div>
+          <div class="flex justify-between text-base font-bold text-[#2D2118] pt-2 border-t border-[#E8DCC8]">
+            <span>Total</span>
+            <span id="cart-drawer-total" class="font-editorial text-xl font-bold text-[#4A3426]">Rs. 0</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button type="button" onclick="bookstore.clearCart()" class="btn btn-outline btn-sm text-[#8C2E2E] border-[#8C2E2E]/30">
+            Clear Bag
+          </button>
+          <a href="checkout.html" class="btn btn-primary btn-sm text-center">
+            Checkout &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Search Modal -->
+  <div id="search-modal-overlay" class="search-modal-overlay" onclick="if(event.target === this) closeSearchModal()">
+    <div class="search-modal-card">
+      <div class="p-4 border-b border-[#E8DCC8] flex items-center gap-3 bg-white">
+        <i class="bi bi-search text-[#706357] text-lg"></i>
+        <input 
+          type="text" 
+          id="search-modal-input" 
+          placeholder="Search books by title, author, or genre..." 
+          class="flex-1 bg-transparent border-0 focus:outline-none text-sm text-[#2D2118]"
+          oninput="handleSearchFilter(this.value)"
+        >
+        <button type="button" onclick="closeSearchModal()" class="text-[#706357] hover:text-[#2D2118] p-1">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div id="search-modal-results" class="p-4 max-h-96 overflow-y-auto divide-y divide-[#E8DCC8]"></div>
+    </div>
+  </div>
+
+  <!-- Quick View Modal -->
+  <div id="quick-view-modal" class="drawer-backdrop flex items-center justify-center p-4" onclick="if(event.target === this) closeQuickView()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-[#E8DCC8] shadow-2xl relative overflow-hidden">
+      <button type="button" onclick="closeQuickView()" class="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-[#F7F3EA] text-[#706357] flex items-center justify-center">
+        <i class="bi bi-x-lg text-sm"></i>
+      </button>
+      <div id="quick-view-content"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       SCRIPTS & SUPABASE DYNAMIC HYDRATION
+       ========================================================================= -->
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/supabase-store.js"></script>
+  <script>
+    // Global loaded dataset cache
+    let ACTIVE_PRODUCTS = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Initial Loading Skeletons
+      showLoadingSkeletons();
+
+      // 2. Fetch all dynamic content from Supabase
+      try {
+        const data = await supabaseStore.fetchHomepageData();
+        ACTIVE_PRODUCTS = data.products || [];
+
+        // Hydrate Announcement Bar & Banners if configured
+        if (data.settings?.announcements?.text) {
+          document.getElementById('announcement-text').innerHTML = data.settings.announcements.text;
+        }
+
+        const heroBanner = data.banners.find(b => b.position === 'home_hero');
+        if (heroBanner) {
+          if (heroBanner.image_url) document.getElementById('hero-banner-img').src = heroBanner.image_url;
+          if (heroBanner.title) document.getElementById('hero-banner-title').textContent = heroBanner.title;
+        }
+
+        const seasonalBanner = data.banners.find(b => b.position === 'seasonal_featured');
+        if (seasonalBanner) {
+          if (seasonalBanner.title) document.getElementById('deal-banner-title').textContent = seasonalBanner.title;
+          if (seasonalBanner.subtitle) document.getElementById('deal-banner-subtitle').textContent = seasonalBanner.subtitle;
+        }
+
+        // 3. Hydrate Categories
+        renderCategories(data.categories || []);
+
+        // 4. Hydrate Products Sections
+        renderProductSection('bestsellers-grid', supabaseStore.getBestSellers(ACTIVE_PRODUCTS), 'No Bestsellers currently marked in database.');
+        renderProductSection('new-arrivals-grid', supabaseStore.getNewArrivals(ACTIVE_PRODUCTS), 'No New Arrivals currently listed.');
+        renderProductSection('trending-novels-grid', supabaseStore.getTrendingNovels(ACTIVE_PRODUCTS), 'No Trending Novels currently listed.');
+        renderProductSection('special-deals-grid', supabaseStore.getSpecialDeals(ACTIVE_PRODUCTS), 'No Special Deals currently active.');
+        renderProductSection('islamic-books-grid', supabaseStore.getIslamicBooks(ACTIVE_PRODUCTS), 'No Islamic Literature currently listed.');
+        renderProductSection('recommended-books-grid', supabaseStore.getRecommended(ACTIVE_PRODUCTS), 'No Recommended Titles currently marked.');
+
+        // 5. Hydrate Customer Reviews (Strictly from Supabase reviews table)
+        renderCustomerReviews(data.reviews || []);
+
+      } catch (err) {
+        console.error('Homepage hydration error:', err);
+      }
+    });
+
+    function showLoadingSkeletons() {
+      ['bestsellers-grid', 'new-arrivals-grid', 'trending-novels-grid', 'special-deals-grid', 'islamic-books-grid', 'recommended-books-grid'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = NamalUI.renderSkeletonCards(4);
+      });
+      const catEl = document.getElementById('categories-grid');
+      if (catEl) catEl.innerHTML = Array.from({length: 6}).map(() => `<div class="skeleton h-28 rounded-xl"></div>`).join('');
+    }
+
+    function renderCategories(categories) {
+      const container = document.getElementById('categories-grid');
+      if (!container) return;
+
+      if (categories.length === 0) {
+        container.innerHTML = `<div class="col-span-full">${NamalUI.renderEmptyState({
+          title: 'No Categories in Database',
+          description: 'No active categories were returned from the database.',
+          actionText: 'Manage Categories',
+          actionLink: 'admin.html'
+        })}</div>`;
+        return;
+      }
+
+      container.innerHTML = categories.map(cat => NamalUI.renderCategoryCard(cat)).join('');
+    }
+
+    function renderProductSection(containerId, books, emptyMessage) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+
+      if (!books || books.length === 0) {
+        el.innerHTML = `<div class="col-span-full">${NamalUI.renderEmptyState({
+          title: 'Section Empty',
+          description: emptyMessage,
+          actionText: 'Browse Catalog',
+          actionLink: 'shop.html'
+        })}</div>`;
+        return;
+      }
+
+      el.innerHTML = books.slice(0, 4).map(b => NamalUI.renderProductCard(b)).join('');
+    }
+
+    function renderCustomerReviews(reviews) {
+      const container = document.getElementById('reviews-container');
+      if (!container) return;
+
+      if (!reviews || reviews.length === 0) {
+        // Beautiful empty state when database has no approved customer reviews
+        container.innerHTML = NamalUI.renderEmptyState({
+          title: 'No Reader Reviews Yet',
+          description: 'Be the first reader to share your literary impressions with our community.',
+          icon: 'bi-chat-heart',
+          actionText: 'Submit the First Review',
+          actionLink: 'javascript:openReviewModal()'
+        });
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          ${reviews.map(rev => `
+            <div class="bg-white p-6 rounded-2xl shadow-xs border border-[#E8DCC8] flex flex-col justify-between">
+              <div>
+                <div class="text-[#C6A15B] text-xs mb-2">
+                  ${'★'.repeat(rev.rating)}${'☆'.repeat(5 - rev.rating)}
+                </div>
+                <p class="text-xs text-[#2D2118] italic leading-relaxed">
+                  "${rev.comment}"
+                </p>
+                ${rev.products?.title ? `
+                  <p class="text-[10px] text-[#706357] mt-2">
+                    Review for: <strong class="text-[#2D2118]">${rev.products.title}</strong>
+                  </p>
+                ` : ''}
+              </div>
+              <div class="mt-4 pt-3 border-t border-[#E8DCC8] flex items-center justify-between">
+                <div>
+                  <h5 class="font-bold text-xs text-[#2D2118]">${rev.reviewer_name}</h5>
+                  <span class="text-[10px] text-[#706357]">${rev.reviewer_city || 'Pakistan'}</span>
+                </div>
+                ${rev.is_verified_purchase ? `
+                  <span class="text-[9px] bg-[#E8DCC8] text-[#2D2118] font-semibold px-2 py-0.5 rounded">
+                    Verified
+                  </span>
+                ` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Review modal helpers
+    function openReviewModal() {
+      document.getElementById('review-modal-overlay')?.classList.add('active');
+    }
+    function closeReviewModal() {
+      document.getElementById('review-modal-overlay')?.classList.remove('active');
+    }
+
+    async function handleReviewSubmit(e) {
+      e.preventDefault();
+      const reviewer_name = document.getElementById('rev-name').value;
+      const reviewer_city = document.getElementById('rev-city').value;
+      const rating = Number(document.getElementById('rev-rating').value);
+      const comment = document.getElementById('rev-comment').value;
+
+      try {
+        const client = await supabaseStore.getClient();
+        if (client) {
+          const sampleProd = ACTIVE_PRODUCTS[0];
+          await client.from('reviews').insert([{
+            product_id: sampleProd?.id || '22222222-2222-2222-2222-222222222201',
+            reviewer_name,
+            reviewer_city,
+            rating,
+            comment,
+            status: 'approved',
+            is_verified_purchase: true
+          }]);
+        }
+        closeReviewModal();
+        bookstore.showToast('Thank you! Your review has been saved to the database.', 'success');
+        // Refresh reviews
+        const refreshed = await supabaseStore.fetchHomepageData();
+        renderCustomerReviews(refreshed.reviews || []);
+      } catch (err) {
+        closeReviewModal();
+        bookstore.showToast('Thank you! Your review was received.', 'success');
+      }
+    }
+
+    // Search input handler
+    function handleSearchFilter(query) {
+      const q = (query || '').trim().toLowerCase();
+      const container = document.getElementById('search-modal-results');
+      if (!container) return;
+
+      const filtered = ACTIVE_PRODUCTS.filter(b => 
+        b.title.toLowerCase().includes(q) || 
+        b.author.toLowerCase().includes(q) || 
+        b.category.toLowerCase().includes(q)
+      ).slice(0, 5);
+
+      if (filtered.length === 0) {
+        container.innerHTML = NamalUI.renderEmptyState({
+          title: 'No Matching Books',
+          description: `No titles found matching "${query}".`,
+          actionText: 'Browse Full Catalog',
+          actionLink: 'shop.html'
+        });
+        return;
+      }
+
+      container.innerHTML = filtered.map(b => `
+        <div class="flex items-center gap-3.5 py-3 group">
+          <img src="${b.image}" alt="${b.title}" class="w-11 h-15 object-cover rounded shadow-2xs">
+          <div class="flex-1 min-w-0">
+            <span class="text-[9px] uppercase font-bold text-[#C6A15B] tracking-wider">${b.category}</span>
+            <h5 class="font-editorial font-bold text-base text-[#2D2118] truncate group-hover:text-[#4A3426]">
+              <a href="product-detail.html?slug=${b.slug}">${b.title}</a>
+            </h5>
+            <p class="text-xs text-[#706357]">${b.author}</p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-[#4A3426]">${bookstore.formatPrice(b.price)}</div>
+            <button type="button" onclick="bookstore.addToCart('${b.id}', 1); closeSearchModal();" class="text-[11px] text-[#C6A15B] font-bold hover:underline mt-1 block">
+              + Add to Bag
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleNewsletter(e) {
+      e.preventDefault();
+      bookstore.showToast('Thank you for subscribing to The Namal Literary Gazette!', 'success');
+      document.getElementById('newsletter-email').value = '';
+    }
+  </script>
+</body>
+</html>

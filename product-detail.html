@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Details | NAMAL BOOK STORE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmCream: '#F7F3EA',
+            beige: { DEFAULT: '#E8DCC8', light: '#F2EADA' },
+            deepBrown: { DEFAULT: '#4A3426', hover: '#3b291e' },
+            darkCoffee: '#2D2118',
+            mutedGold: { DEFAULT: '#C6A15B', light: '#dfbe78' }
+          },
+          fontFamily: {
+            editorial: ['Cormorant Garamond', 'Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#F7F3EA] text-[#231F1C] flex flex-col min-h-screen">
+
+  <aside aria-label="Announcement" class="bg-[#2D2118] text-[#E8DCC8] text-xs py-2 px-4 border-b border-[#4A3426]/50">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <span>Complimentary Delivery across Pakistan on orders over Rs. 2,999 • Code: <strong class="text-white">NAMAL10</strong></span>
+      <a href="tel:+923001234567" class="hover:text-[#C6A15B] transition-colors hidden sm:inline"><i class="bi bi-telephone"></i> +92 (300) 123-4567</a>
+    </div>
+  </aside>
+
+  <header class="sticky top-0 z-40 bg-[#F7F3EA]/95 backdrop-blur-md border-b border-[#E8DCC8] shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-[#4A3426] text-[#C6A15B] flex items-center justify-center shadow-xs">
+          <i class="bi bi-book-half text-xl"></i>
+        </div>
+        <div>
+          <span class="font-editorial font-bold text-2xl tracking-tight text-[#2D2118] block leading-none">NAMAL</span>
+          <span class="text-[9px] uppercase font-bold tracking-[0.24em] text-[#C6A15B] block mt-0.5">Book Store</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-xs font-bold uppercase tracking-widest text-[#706357]">
+        <a href="index.html" class="hover:text-[#2D2118] transition-colors">Home</a>
+        <a href="shop.html" class="hover:text-[#2D2118] transition-colors">Catalog</a>
+        <a href="about.html" class="hover:text-[#2D2118] transition-colors">Our Story</a>
+        <a href="contact.html" class="hover:text-[#2D2118] transition-colors">Contact</a>
+      </nav>
+
+      <button type="button" onclick="openCartDrawer()" class="relative flex items-center gap-2 bg-[#4A3426] hover:bg-[#2D2118] text-[#F7F3EA] px-4 py-2.5 rounded-full shadow-xs">
+        <i class="bi bi-bag text-base"></i>
+        <span class="cart-count-badge bg-[#C6A15B] text-[#2D2118] font-bold text-[11px] px-1.5 py-0.2 rounded-full" style="display:none;">0</span>
+        <span class="text-xs font-semibold hidden sm:inline">Bag</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- PRODUCT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full" id="product-detail-container">
+    <div class="p-12 text-center text-[#706357]">Loading book details...</div>
+  </main>
+
+  <!-- RELATED BOOKS -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-[#E8DCC8] w-full">
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <span class="section-eyebrow">Complementary Titles</span>
+        <h3 class="text-2xl font-editorial font-bold text-[#2D2118]">You May Also Enjoy</h3>
+      </div>
+      <a href="shop.html" class="btn btn-ghost btn-sm">Explore More &rarr;</a>
+    </div>
+    <div id="related-books-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"></div>
+  </section>
+
+  <footer class="bg-[#2D2118] text-[#E8DCC8] py-8 text-center text-xs border-t border-[#4A3426] mt-auto">
+    <p>&copy; 2026 NAMAL BOOK STORE — Where Every Book Begins a New Journey.</p>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeCartDrawer()"></div>
+  <aside id="cart-drawer" class="slide-drawer slide-drawer-right">
+    <div class="p-4 border-b border-[#E8DCC8] flex items-center justify-between bg-white">
+      <h3 class="font-editorial font-bold text-lg text-[#2D2118]">Reading Bag</h3>
+      <button onclick="closeCartDrawer()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="cart-drawer-empty" class="p-8 text-center flex-1 flex flex-col items-center justify-center">
+      <h4 class="font-editorial font-bold text-lg">Your bag is empty</h4>
+    </div>
+    <div id="cart-drawer-filled" class="flex-1 flex flex-col overflow-hidden" style="display:none;">
+      <div id="cart-drawer-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t border-[#E8DCC8] bg-white space-y-3">
+        <div class="flex justify-between text-base font-bold text-[#2D2118]">
+          <span>Total:</span>
+          <span id="cart-drawer-total" class="font-editorial text-xl text-[#4A3426]">Rs. 0</span>
+        </div>
+        <a href="checkout.html" class="btn btn-primary w-full text-center py-2.5">Proceed to Checkout</a>
+      </div>
+    </div>
+  </aside>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const slug = urlParams.get('slug');
+      const id = urlParams.get('id');
+
+      let book = null;
+      if (slug) book = PRODUCTS_DATA.find(b => b.slug === slug);
+      else if (id) book = PRODUCTS_DATA.find(b => b.id === Number(id));
+
+      if (!book) book = PRODUCTS_DATA[0];
+
+      document.title = `${book.title} | NAMAL BOOK STORE`;
+      renderDetail(book);
+      renderRelated(book);
+    });
+
+    function renderDetail(book) {
+      const container = document.getElementById('product-detail-container');
+      const discount = book.originalPrice ? Math.round((1 - book.price / book.originalPrice) * 100) : 0;
+      const formattedPrice = bookstore.formatPrice(book.price);
+      const formattedOriginal = book.originalPrice ? bookstore.formatPrice(book.originalPrice) : null;
+
+      container.innerHTML = `
+        <div class="flex items-center gap-2 text-xs text-[#706357] mb-6 font-sans">
+          <a href="index.html" class="hover:underline">Home</a>
+          <span>/</span>
+          <a href="shop.html?category=${encodeURIComponent(book.category)}" class="hover:underline">${book.category}</a>
+          <span>/</span>
+          <span class="text-[#2D2118] font-semibold truncate">${book.title}</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 bg-white p-6 sm:p-12 rounded-3xl border border-[#E8DCC8] shadow-xs">
+          <div class="lg:col-span-5 flex flex-col items-center">
+            <div class="w-full bg-[#F2EADA] rounded-2xl p-8 flex items-center justify-center relative">
+              ${discount > 0 ? `<span class="product-badge-discount">Save ${discount}%</span>` : ''}
+              <img src="${book.image}" alt="${book.title}" class="max-h-96 object-contain rounded shadow-2xl">
+            </div>
+            
+            <div class="grid grid-cols-3 gap-3 w-full mt-4 text-center text-xs text-[#706357]">
+              <div class="p-3 bg-[#F7F3EA] rounded-xl border border-[#E8DCC8]">
+                <i class="bi bi-shield-check text-[#4A3426] text-lg block mb-1"></i>
+                <span>100% Original</span>
+              </div>
+              <div class="p-3 bg-[#F7F3EA] rounded-xl border border-[#E8DCC8]">
+                <i class="bi bi-truck text-[#4A3426] text-lg block mb-1"></i>
+                <span>Express Shipping</span>
+              </div>
+              <div class="p-3 bg-[#F7F3EA] rounded-xl border border-[#E8DCC8]">
+                <i class="bi bi-cash text-[#4A3426] text-lg block mb-1"></i>
+                <span>COD Available</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col justify-between">
+            <div>
+              <span class="text-xs uppercase font-bold tracking-widest text-[#C6A15B] mb-2 block">
+                ${book.category}
+              </span>
+              <h1 class="text-3xl sm:text-4xl font-editorial font-bold text-[#2D2118] leading-tight">${book.title}</h1>
+              <p class="text-xs text-[#706357] mt-1">Authored by <strong class="text-[#2D2118]">${book.author}</strong></p>
+
+              <div class="flex items-center gap-3 my-4">
+                <div class="flex text-[#C6A15B] text-sm">
+                  ${'★'.repeat(Math.floor(book.rating))}${'☆'.repeat(5 - Math.floor(book.rating))}
+                </div>
+                <span class="text-xs font-bold text-[#2D2118]">${book.rating} / 5.0</span>
+                <span class="text-xs text-[#706357]">(${book.reviewsCount} reader reviews)</span>
+              </div>
+
+              <div class="bg-[#F7F3EA] p-4 rounded-2xl border border-[#E8DCC8] my-4 flex items-baseline gap-4">
+                <span class="text-3xl font-bold font-sans text-[#2D2118]">${formattedPrice}</span>
+                ${formattedOriginal ? `<span class="text-sm text-[#706357] line-through font-sans">${formattedOriginal}</span>` : ''}
+                <span class="text-xs font-semibold text-[#4A3426] ml-auto bg-[#E8DCC8]/50 px-2.5 py-1 rounded">
+                  <i class="bi bi-check2-circle"></i> In Stock (${book.stock} copies)
+                </span>
+              </div>
+
+              <div class="my-5">
+                <h4 class="font-editorial font-bold text-[#2D2118] text-lg mb-1">Book Synopsis</h4>
+                <p class="text-xs text-[#706357] leading-relaxed">${book.description}</p>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F7F3EA] p-4 rounded-2xl border border-[#E8DCC8] text-xs">
+                <div>
+                  <span class="text-[#706357] block text-[11px]">Publisher</span>
+                  <strong class="text-[#2D2118]">${book.publisher || 'N/A'}</strong>
+                </div>
+                <div>
+                  <span class="text-[#706357] block text-[11px]">Language</span>
+                  <strong class="text-[#2D2118]">${book.language}</strong>
+                </div>
+                <div>
+                  <span class="text-[#706357] block text-[11px]">Format</span>
+                  <strong class="text-[#2D2118]">${book.format}</strong>
+                </div>
+                <div>
+                  <span class="text-[#706357] block text-[11px]">Pages</span>
+                  <strong class="text-[#2D2118]">${book.pages} pages</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-[#E8DCC8] flex flex-col sm:flex-row items-center gap-4">
+              <div class="flex items-center border border-[#E8DCC8] rounded-xl bg-[#F7F3EA] p-1">
+                <button type="button" onclick="decrementDetailQty()" class="w-10 h-10 flex items-center justify-center font-bold text-[#4A3426] hover:bg-[#E8DCC8] rounded-lg">-</button>
+                <input type="number" id="detail-qty-input" value="1" min="1" max="${book.stock}" class="w-12 text-center text-sm font-bold bg-transparent border-0 focus:outline-none">
+                <button type="button" onclick="incrementDetailQty(${book.stock})" class="w-10 h-10 flex items-center justify-center font-bold text-[#4A3426] hover:bg-[#E8DCC8] rounded-lg">+</button>
+              </div>
+
+              <button type="button" onclick="addCurrentToCart(${book.id})" class="btn btn-primary flex-1 w-full py-4">
+                <i class="bi bi-bag-plus"></i> Add to Reading Bag
+              </button>
+
+              <button type="button" onclick="buyNowDirect(${book.id})" class="btn btn-gold flex-1 w-full py-4">
+                <i class="bi bi-lightning-fill"></i> Buy Now
+              </button>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function incrementDetailQty(max) {
+      const input = document.getElementById('detail-qty-input');
+      let val = parseInt(input.value, 10);
+      if (val < max) input.value = val + 1;
+    }
+
+    function decrementDetailQty() {
+      const input = document.getElementById('detail-qty-input');
+      let val = parseInt(input.value, 10);
+      if (val > 1) input.value = val - 1;
+    }
+
+    function addCurrentToCart(id) {
+      const qty = parseInt(document.getElementById('detail-qty-input').value, 10) || 1;
+      bookstore.addToCart(id, qty);
+      openCartDrawer();
+    }
+
+    function buyNowDirect(id) {
+      const qty = parseInt(document.getElementById('detail-qty-input').value, 10) || 1;
+      bookstore.addToCart(id, qty, false);
+      window.location.href = 'checkout.html';
+    }
+
+    function renderRelated(currentBook) {
+      const related = PRODUCTS_DATA
+        .filter(b => b.category === currentBook.category && b.id !== currentBook.id)
+        .slice(0, 4);
+      const grid = document.getElementById('related-books-grid');
+      if (grid) {
+        const toShow = related.length > 0 ? related : PRODUCTS_DATA.filter(b => b.id !== currentBook.id).slice(0, 4);
+        grid.innerHTML = toShow.map(b => NamalUI.renderProductCard(b)).join('');
+      }
+    }
+  </script>
+</body>
+</html>

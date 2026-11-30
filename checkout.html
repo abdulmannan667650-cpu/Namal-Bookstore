@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | NAMAL BOOK STORE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmCream: '#F7F3EA',
+            beige: { DEFAULT: '#E8DCC8', light: '#F2EADA' },
+            deepBrown: { DEFAULT: '#4A3426', hover: '#3b291e' },
+            darkCoffee: '#2D2118',
+            mutedGold: { DEFAULT: '#C6A15B', light: '#dfbe78' }
+          },
+          fontFamily: {
+            editorial: ['Cormorant Garamond', 'Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#F7F3EA] text-[#231F1C] flex flex-col min-h-screen">
+
+  <header class="bg-white border-b border-[#E8DCC8] py-4 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#4A3426] text-[#C6A15B] flex items-center justify-center font-bold text-lg">
+          <i class="bi bi-book-half"></i>
+        </div>
+        <div>
+          <span class="font-editorial font-bold text-xl tracking-tight text-[#2D2118] block leading-none">NAMAL</span>
+          <span class="text-[8px] uppercase font-bold tracking-[0.25em] text-[#C6A15B] block">Book Store</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 text-xs text-[#706357]">
+        <i class="bi bi-shield-check text-[#4A3426] text-sm"></i>
+        <span class="font-semibold">SSL 256-Bit Encrypted Checkout</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full">
+    <div id="checkout-empty-warning" class="hidden max-w-md mx-auto my-12">
+      <!-- Injected by NamalUI.renderEmptyState -->
+    </div>
+
+    <form id="checkout-form" onsubmit="processOrder(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      
+      <!-- Left form -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Step 1: Customer Contact -->
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-[#E8DCC8] shadow-xs">
+          <div class="flex items-center gap-3 pb-4 mb-6 border-b border-[#E8DCC8]">
+            <span class="w-7 h-7 rounded-full bg-[#4A3426] text-[#F7F3EA] font-bold text-xs flex items-center justify-center">1</span>
+            <h3 class="font-editorial font-bold text-xl text-[#2D2118]">Customer Contact Details</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-semibold text-[#706357]">
+            <div class="sm:col-span-2">
+              <label class="block mb-1 text-[#2D2118]">Full Name <span class="text-[#8C2E2E]">*</span></label>
+              <input type="text" id="cust-name" required placeholder="e.g. Asad Ullah Khan" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Email Address <span class="text-[#8C2E2E]">*</span></label>
+              <input type="email" id="cust-email" required placeholder="e.g. asad@gmail.com" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+
+            <div>
+              <label class="block mb-1 text-[#2D2118]">WhatsApp / Phone Number <span class="text-[#8C2E2E]">*</span></label>
+              <input type="tel" id="cust-phone" required placeholder="0300-1234567" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Shipping Address -->
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-[#E8DCC8] shadow-xs">
+          <div class="flex items-center gap-3 pb-4 mb-6 border-b border-[#E8DCC8]">
+            <span class="w-7 h-7 rounded-full bg-[#4A3426] text-[#F7F3EA] font-bold text-xs flex items-center justify-center">2</span>
+            <h3 class="font-editorial font-bold text-xl text-[#2D2118]">Shipping Address</h3>
+          </div>
+
+          <div class="space-y-4 text-xs font-semibold text-[#706357]">
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Street Address, House #, Landmark <span class="text-[#8C2E2E]">*</span></label>
+              <textarea id="cust-address" required rows="2" placeholder="e.g. House #14, Street 2, Sector F-8/2" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block mb-1 text-[#2D2118]">City <span class="text-[#8C2E2E]">*</span></label>
+                <select id="cust-city" required class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+                  <option value="Lahore">Lahore</option>
+                  <option value="Karachi">Karachi</option>
+                  <option value="Islamabad">Islamabad</option>
+                  <option value="Rawalpindi">Rawalpindi</option>
+                  <option value="Faisalabad">Faisalabad</option>
+                  <option value="Multan">Multan</option>
+                  <option value="Peshawar">Peshawar</option>
+                  <option value="Quetta">Quetta</option>
+                  <option value="Other">Other City</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block mb-1 text-[#2D2118]">Delivery Instructions (Optional)</label>
+                <input type="text" id="cust-notes" placeholder="e.g. Ring bell upon arrival" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Payment Choice -->
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-[#E8DCC8] shadow-xs">
+          <div class="flex items-center gap-3 pb-4 mb-6 border-b border-[#E8DCC8]">
+            <span class="w-7 h-7 rounded-full bg-[#4A3426] text-[#F7F3EA] font-bold text-xs flex items-center justify-center">3</span>
+            <h3 class="font-editorial font-bold text-xl text-[#2D2118]">Payment Choice</h3>
+          </div>
+
+          <div class="space-y-3">
+            <label class="flex items-center gap-4 p-4 rounded-2xl border-2 border-[#4A3426] bg-[#F7F3EA] cursor-pointer">
+              <input type="radio" name="payment-method" value="cod" checked class="accent-[#4A3426]">
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <strong class="text-sm text-[#2D2118]">Cash on Delivery (COD)</strong>
+                  <span class="text-[10px] bg-[#C6A15B] text-[#2D2118] font-bold px-2 py-0.5 rounded">Recommended</span>
+                </div>
+                <p class="text-xs text-[#706357] mt-0.5">Pay in cash when your parcel is delivered to your doorstep.</p>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-4 p-4 rounded-2xl border border-[#E8DCC8] hover:border-[#4A3426] bg-white cursor-pointer transition-colors">
+              <input type="radio" name="payment-method" value="jazzcash" class="accent-[#4A3426]">
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <strong class="text-sm text-[#2D2118]">JazzCash / EasyPaisa</strong>
+                  <span class="text-xs text-[#706357]">Mobile Account</span>
+                </div>
+                <p class="text-xs text-[#706357] mt-0.5">Transfer instructions will be shared via WhatsApp upon confirmation.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Order Summary -->
+      <div class="lg:col-span-5">
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-[#E8DCC8] shadow-xs sticky top-24 space-y-6">
+          <div class="flex items-center justify-between pb-4 border-b border-[#E8DCC8]">
+            <h3 class="font-editorial font-bold text-xl text-[#2D2118]">Order Summary</h3>
+            <span class="cart-count-badge bg-[#E8DCC8] text-[#2D2118] text-xs font-bold px-2 py-0.5 rounded-full">0 Titles</span>
+          </div>
+
+          <div id="checkout-items-list" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+
+          <div class="pt-4 border-t border-[#E8DCC8]">
+            <label class="block text-xs font-semibold text-[#706357] mb-1">Coupon Code</label>
+            <div class="flex gap-2">
+              <input type="text" id="checkout-promo" placeholder="Try NAMAL10" class="flex-1 bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl px-3 py-2 text-xs uppercase font-bold focus:outline-none">
+              <button type="button" onclick="applyPromoInCheckout()" class="btn btn-outline btn-sm">
+                Apply
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs text-[#706357] border-t border-[#E8DCC8] pt-4">
+            <div class="flex justify-between">
+              <span>Subtotal</span>
+              <span id="summary-subtotal" class="font-bold text-[#2D2118]">Rs. 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Reader Discount</span>
+              <span id="summary-discount" class="font-bold text-[#4A3426]">- Rs. 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Nationwide Delivery</span>
+              <span id="summary-shipping" class="font-bold text-[#2D2118]">Rs. 0</span>
+            </div>
+            <div class="flex justify-between text-base font-bold text-[#2D2118] pt-3 border-t border-[#E8DCC8]">
+              <span>Payable Total</span>
+              <span id="summary-total" class="font-editorial text-2xl font-bold text-[#4A3426]">Rs. 0</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-full py-4 shadow-md">
+            <i class="bi bi-lock-fill"></i> Confirm & Complete Order
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </main>
+
+  <footer class="bg-[#2D2118] text-[#E8DCC8] py-6 text-center text-xs border-t border-[#4A3426] mt-auto">
+    <p>&copy; 2026 NAMAL BOOK STORE — Where Every Book Begins a New Journey.</p>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCheckoutSummary();
+    });
+
+    function renderCheckoutSummary() {
+      const form = document.getElementById('checkout-form');
+      const emptyWarn = document.getElementById('checkout-empty-warning');
+      const itemsList = document.getElementById('checkout-items-list');
+
+      if (bookstore.cart.length === 0) {
+        if (form) form.classList.add('hidden');
+        if (emptyWarn) {
+          emptyWarn.innerHTML = NamalUI.renderEmptyState({
+            title: 'Your Reading Bag is Empty',
+            description: 'Please select your desired books before proceeding to checkout.',
+            actionText: 'Return to Catalog',
+            actionLink: 'shop.html'
+          });
+          emptyWarn.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (form) form.classList.remove('hidden');
+      if (emptyWarn) emptyWarn.classList.add('hidden');
+
+      itemsList.innerHTML = bookstore.cart.map(item => `
+        <div class="flex gap-3 py-2 border-b border-[#E8DCC8]/50 last:border-0">
+          <img src="${item.image}" alt="${item.title}" class="w-11 h-15 object-cover rounded shadow-2xs flex-shrink-0">
+          <div class="flex-1 min-w-0">
+            <h4 class="font-editorial font-bold text-sm text-[#2D2118] truncate">${item.title}</h4>
+            <p class="text-[11px] text-[#706357]">Qty: ${item.quantity} × ${bookstore.formatPrice(item.price)}</p>
+            <div class="text-xs font-bold text-[#4A3426] mt-0.5">${bookstore.formatPrice(item.price * item.quantity)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('summary-subtotal').textContent = bookstore.formatPrice(bookstore.getCartSubtotal());
+      document.getElementById('summary-discount').textContent = `- ${bookstore.formatPrice(bookstore.getDiscount())}`;
+      const shipping = bookstore.getShippingCost();
+      document.getElementById('summary-shipping').textContent = shipping === 0 ? 'FREE' : bookstore.formatPrice(shipping);
+      document.getElementById('summary-total').textContent = bookstore.formatPrice(bookstore.getCartTotal());
+    }
+
+    function applyPromoInCheckout() {
+      const code = document.getElementById('checkout-promo').value;
+      if (code) {
+        bookstore.applyPromo(code);
+        renderCheckoutSummary();
+      }
+    }
+
+    function processOrder(e) {
+      e.preventDefault();
+
+      const customerData = {
+        name: document.getElementById('cust-name').value.trim(),
+        email: document.getElementById('cust-email').value.trim(),
+        phone: document.getElementById('cust-phone').value.trim(),
+        address: document.getElementById('cust-address').value.trim(),
+        city: document.getElementById('cust-city').value,
+        notes: document.getElementById('cust-notes').value.trim(),
+        paymentMethod: document.querySelector('input[name="payment-method"]:checked').value
+      };
+
+      const order = bookstore.placeOrder(customerData);
+      if (order) {
+        window.location.href = `order-confirmation.html?orderId=${order.orderId}`;
+      }
+    }
+  </script>
+</body>
+</html>

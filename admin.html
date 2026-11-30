@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | NAMAL BOOK STORE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmCream: '#F7F3EA',
+            beige: { DEFAULT: '#E8DCC8', light: '#F2EADA' },
+            deepBrown: { DEFAULT: '#4A3426', hover: '#3b291e' },
+            darkCoffee: '#2D2118',
+            mutedGold: { DEFAULT: '#C6A15B', light: '#dfbe78' }
+          },
+          fontFamily: {
+            editorial: ['Cormorant Garamond', 'Garamond', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-[#F7F3EA] text-[#231F1C] min-h-screen flex flex-col antialiased">
+
+  <!-- 1. LOADING SCREEN (Shown during verification) -->
+  <div id="auth-loading-screen" class="fixed inset-0 bg-[#2D2118] z-50 flex flex-col items-center justify-center text-[#F7F3EA]">
+    <div class="w-12 h-12 rounded-xl bg-[#4A3426] text-[#C6A15B] flex items-center justify-center text-2xl shadow-lg mb-4 animate-pulse">
+      <i class="bi bi-book-half"></i>
+    </div>
+    <h2 class="font-editorial text-2xl font-bold">NAMAL BOOK STORE</h2>
+    <p class="text-xs text-[#E8DCC8]/70 mt-1 flex items-center gap-2">
+      <i class="bi bi-shield-lock"></i> Verifying Administrative Privileges...
+    </p>
+  </div>
+
+  <!-- 2. 403 UNAUTHORIZED SCREEN (Shown if access denied) -->
+  <div id="unauthorized-screen" class="hidden fixed inset-0 bg-[#2D2118] z-50 flex items-center justify-center p-4 text-[#F7F3EA]">
+    <div class="bg-[#F7F3EA] text-[#2D2118] p-8 sm:p-12 rounded-3xl border border-[#E8DCC8] shadow-2xl max-w-md w-full text-center">
+      <div class="w-16 h-16 rounded-full bg-[#FDF4F4] text-[#8C2E2E] flex items-center justify-center text-3xl mx-auto mb-4 border border-[#F0C4C4]">
+        <i class="bi bi-shield-x"></i>
+      </div>
+      <span class="text-[10px] uppercase font-bold tracking-widest text-[#8C2E2E] block">403 Forbidden</span>
+      <h1 class="text-3xl font-editorial font-bold text-[#2D2118] mt-1">Access Restricted</h1>
+      <p class="text-xs text-[#706357] mt-2 leading-relaxed">
+        Your account is verified, but does not hold active permissions in the <code class="bg-[#E8DCC8]/60 px-1 py-0.5 rounded font-mono text-[11px]">admin_roles</code> database table.
+      </p>
+      <div class="mt-6 flex flex-col gap-2">
+        <a href="admin-login.html" class="btn btn-primary text-xs">
+          Sign In with Admin Account
+        </a>
+        <a href="index.html" class="btn btn-outline text-xs">
+          Return to Customer Store
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. VERIFIED ADMIN DASHBOARD -->
+  <div id="admin-dashboard-screen" class="hidden flex-1 flex flex-col">
+    
+    <!-- Header -->
+    <header class="bg-[#2D2118] text-[#F7F3EA] px-6 py-4 border-b border-[#4A3426] shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#4A3426] text-[#C6A15B] flex items-center justify-center font-bold text-lg">
+          <i class="bi bi-book-half"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-editorial font-bold text-xl text-white">NAMAL ADMIN CONSOLE</span>
+            <span id="badge-admin-role" class="bg-[#C6A15B] text-[#2D2118] font-bold text-[9px] uppercase px-2 py-0.5 rounded tracking-wider">super_admin</span>
+          </div>
+          <span class="text-[10px] text-[#E8DCC8]/70 block" id="display-admin-email">admin@namal.pk</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="index.html" target="_blank" class="btn btn-outline btn-sm text-[#F7F3EA] border-[#E8DCC8]/40 hover:bg-[#4A3426]">
+          <i class="bi bi-box-arrow-up-right"></i> View Storefront
+        </a>
+        <button type="button" onclick="adminAuth.logout()" class="btn btn-sm bg-[#8C2E2E] hover:bg-[#6e2323] text-white border-transparent">
+          <i class="bi bi-box-arrow-right"></i> Sign Out
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+      
+      <!-- Key Statistics -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="bg-white p-5 rounded-2xl border border-[#E8DCC8] shadow-xs flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold text-[#706357] uppercase tracking-wider">Gross Sales</span>
+            <h3 class="text-2xl font-bold font-sans text-[#2D2118] mt-1" id="dash-stat-revenue">Rs. 0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-[#E8DCC8]/50 text-[#4A3426] text-xl flex items-center justify-center">
+            <i class="bi bi-cash-stack"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-[#E8DCC8] shadow-xs flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold text-[#706357] uppercase tracking-wider">Total Orders</span>
+            <h3 class="text-2xl font-bold font-sans text-[#2D2118] mt-1" id="dash-stat-orders">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-[#E8DCC8]/50 text-[#4A3426] text-xl flex items-center justify-center">
+            <i class="bi bi-box-seam"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-[#E8DCC8] shadow-xs flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold text-[#706357] uppercase tracking-wider">Catalog Titles</span>
+            <h3 class="text-2xl font-bold font-sans text-[#2D2118] mt-1" id="dash-stat-books">12</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-[#E8DCC8]/50 text-[#4A3426] text-xl flex items-center justify-center">
+            <i class="bi bi-book"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-[#E8DCC8] shadow-xs flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold text-[#706357] uppercase tracking-wider">Database Security</span>
+            <h3 class="text-sm font-bold text-[#2E7D32] mt-1 flex items-center gap-1">
+              <i class="bi bi-shield-check"></i> RLS Enforced
+            </h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-[#E8F5E9] text-[#2E7D32] text-xl flex items-center justify-center">
+            <i class="bi bi-database-check"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex border-b border-[#E8DCC8] gap-6 text-xs font-bold uppercase tracking-wider">
+        <button type="button" onclick="switchDashboardTab('orders')" id="tab-orders" class="pb-3 text-[#4A3426] border-b-2 border-[#4A3426]">
+          Orders Management
+        </button>
+        <button type="button" onclick="switchDashboardTab('catalog')" id="tab-catalog" class="pb-3 text-[#706357] hover:text-[#2D2118]">
+          Add / Manage Books
+        </button>
+        <button type="button" onclick="switchDashboardTab('security')" id="tab-security" class="pb-3 text-[#706357] hover:text-[#2D2118]">
+          Supabase Credentials & Security
+        </button>
+      </div>
+
+      <!-- TAB 1: ORDERS MANAGEMENT -->
+      <div id="tab-content-orders" class="space-y-4">
+        <div class="bg-white rounded-3xl border border-[#E8DCC8] shadow-xs overflow-hidden">
+          <div class="p-5 border-b border-[#E8DCC8] flex justify-between items-center bg-[#F7F3EA]/40">
+            <h3 class="font-editorial font-bold text-lg text-[#2D2118]">Customer Orders</h3>
+            <button type="button" onclick="loadDashboardOrders()" class="text-xs text-[#4A3426] font-bold hover:underline flex items-center gap-1">
+              <i class="bi bi-arrow-clockwise"></i> Refresh Orders
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#F7F3EA] border-b border-[#E8DCC8] text-[#706357] uppercase font-bold text-[10px] tracking-wider">
+                <tr>
+                  <th class="p-4">Order ID</th>
+                  <th class="p-4">Customer Details</th>
+                  <th class="p-4">Destination</th>
+                  <th class="p-4">Amount</th>
+                  <th class="p-4">Payment</th>
+                  <th class="p-4">Fulfillment Status</th>
+                  <th class="p-4 text-right">Receipt</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-tbody" class="divide-y divide-[#E8DCC8]/50 text-[#2D2118]"></tbody>
+            </table>
+          </div>
+
+          <div id="orders-empty-state" class="hidden p-12 text-center text-[#706357]">
+            No orders found in database yet.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INVENTORY & CATALOG -->
+      <div id="tab-content-catalog" class="hidden space-y-6">
+        <!-- Add New Book Form -->
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-[#E8DCC8] shadow-xs">
+          <h3 class="font-editorial font-bold text-xl text-[#2D2118] mb-4">Add Title to Catalog</h3>
+          <form onsubmit="handleCreateProduct(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-semibold text-[#706357]">
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Book Title *</label>
+              <input type="text" id="new-title" required class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Author *</label>
+              <input type="text" id="new-author" required class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Genre *</label>
+              <select id="new-category" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+                <option value="Urdu Literature">Urdu Literature</option>
+                <option value="Islamic">Islamic</option>
+                <option value="Self-Help">Self-Help</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Academic">Academic</option>
+                <option value="History">History</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Sale Price (PKR) *</label>
+              <input type="number" id="new-price" required min="100" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Stock Quantity *</label>
+              <input type="number" id="new-stock" value="30" required min="1" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Cover Image URL *</label>
+              <input type="url" id="new-image" value="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=600" required class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+            <div class="sm:col-span-3 pt-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Save Book into Database
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Books List -->
+        <div class="bg-white rounded-3xl border border-[#E8DCC8] shadow-xs overflow-hidden">
+          <div class="p-5 border-b border-[#E8DCC8] bg-[#F7F3EA]/40">
+            <h3 class="font-editorial font-bold text-lg text-[#2D2118]">Active Books in Catalog</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#F7F3EA] border-b border-[#E8DCC8] text-[#706357] uppercase font-bold text-[10px] tracking-wider">
+                <tr>
+                  <th class="p-4">Cover</th>
+                  <th class="p-4">Title</th>
+                  <th class="p-4">Author</th>
+                  <th class="p-4">Category</th>
+                  <th class="p-4">Price</th>
+                  <th class="p-4">Stock</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-table-tbody" class="divide-y divide-[#E8DCC8]/50 text-[#2D2118]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SUPABASE CREDENTIALS & SECURITY -->
+      <div id="tab-content-security" class="hidden space-y-6">
+        <div class="bg-white p-6 sm:p-8 rounded-3xl border border-[#E8DCC8] shadow-xs max-w-2xl space-y-4">
+          <h3 class="font-editorial font-bold text-xl text-[#2D2118]">Supabase Connection & Server Security</h3>
+          <p class="text-xs text-[#706357] leading-relaxed">
+            Your connection details are protected. Notice that <code class="bg-[#E8DCC8]/50 px-1 py-0.5 rounded font-mono text-[11px]">SUPABASE_SERVICE_ROLE_KEY</code> is strictly maintained on the server and is never sent to the browser.
+          </p>
+
+          <form onsubmit="handleSaveCustomConfig(event)" class="space-y-4 text-xs font-semibold text-[#706357]">
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Project URL (SUPABASE_URL)</label>
+              <input type="url" id="cfg-url" placeholder="https://your-project-id.supabase.co" class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426]">
+            </div>
+            <div>
+              <label class="block mb-1 text-[#2D2118]">Public Anon Key (SUPABASE_ANON_KEY)</label>
+              <input type="text" id="cfg-anon" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full bg-[#F7F3EA] border border-[#E8DCC8] rounded-xl p-3 text-xs focus:outline-none focus:border-[#4A3426] font-mono">
+            </div>
+            <button type="submit" class="btn btn-primary text-xs">
+              Save Client Credentials
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/admin-auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Execute strict Route Guard
+      adminAuth.requireAdminAuth(
+        // On Authorized Success:
+        (data) => {
+          document.getElementById('auth-loading-screen').classList.add('hidden');
+          document.getElementById('unauthorized-screen').classList.add('hidden');
+          document.getElementById('admin-dashboard-screen').classList.remove('hidden');
+
+          document.getElementById('display-admin-email').textContent = data.user.email;
+          document.getElementById('badge-admin-role').textContent = data.role;
+
+          loadDashboardOrders();
+          loadDashboardCatalog();
+        },
+        // On Unauthorized Failure:
+        (errMsg) => {
+          document.getElementById('auth-loading-screen').classList.add('hidden');
+          document.getElementById('unauthorized-screen').classList.remove('hidden');
+          document.getElementById('admin-dashboard-screen').classList.add('hidden');
+        }
+      );
+    });
+
+    function switchDashboardTab(tab) {
+      ['orders', 'catalog', 'security'].forEach(t => {
+        document.getElementById(`tab-content-${t}`).classList.add('hidden');
+        document.getElementById(`tab-${t}`).className = 'pb-3 text-[#706357] hover:text-[#2D2118]';
+      });
+      document.getElementById(`tab-content-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-${tab}`).className = 'pb-3 text-[#4A3426] border-b-2 border-[#4A3426]';
+    }
+
+    async function loadDashboardOrders() {
+      const tbody = document.getElementById('orders-table-tbody');
+      const emptyState = document.getElementById('orders-empty-state');
+      if (!tbody) return;
+
+      let ordersList = bookstore.orders || [];
+
+      // Try fetching from server API if authenticated
+      const token = localStorage.getItem(adminAuth.sessionKey);
+      if (token) {
+        try {
+          const res = await fetch('/api/admin/orders', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.orders && data.orders.length > 0) {
+              ordersList = data.orders;
+            }
+          }
+        } catch (e) {}
+      }
+
+      const totalRev = ordersList.reduce((sum, o) => sum + (o.total || 0), 0);
+      document.getElementById('dash-stat-revenue').textContent = bookstore.formatPrice(totalRev);
+      document.getElementById('dash-stat-orders').textContent = ordersList.length;
+
+      if (ordersList.length === 0) {
+        tbody.innerHTML = '';
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+
+      tbody.innerHTML = ordersList.map(order => `
+        <tr class="hover:bg-[#F7F3EA]/30 transition-colors">
+          <td class="p-4 font-mono font-bold text-[#2D2118]">${order.order_number || order.orderId}</td>
+          <td class="p-4">
+            <strong class="text-[#2D2118] block">${order.customer_name || order.customer?.name}</strong>
+            <span class="text-[11px] text-[#706357]">${order.phone || order.customer?.phone}</span>
+          </td>
+          <td class="p-4">${order.city || order.customer?.city || 'Pakistan'}</td>
+          <td class="p-4 font-bold text-[#4A3426]">${bookstore.formatPrice(order.total)}</td>
+          <td class="p-4">
+            <span class="bg-[#E8DCC8]/60 text-[#2D2118] px-2 py-0.5 rounded text-[10px] font-semibold">${order.payment_method || order.paymentStatus || 'COD'}</span>
+          </td>
+          <td class="p-4">
+            <select onchange="changeOrderStatus('${order.id || order.orderId}', this.value)" class="bg-white border border-[#E8DCC8] rounded px-2 py-1 text-xs font-semibold focus:outline-none">
+              <option value="pending" ${(order.order_status || order.status) === 'pending' || (order.order_status || order.status) === 'Pending' ? 'selected' : ''}>Pending</option>
+              <option value="processing" ${(order.order_status || order.status) === 'processing' || (order.order_status || order.status) === 'Processing' ? 'selected' : ''}>Processing</option>
+              <option value="shipped" ${(order.order_status || order.status) === 'shipped' || (order.order_status || order.status) === 'Shipped' ? 'selected' : ''}>Shipped</option>
+              <option value="delivered" ${(order.order_status || order.status) === 'delivered' || (order.order_status || order.status) === 'Delivered' ? 'selected' : ''}>Delivered</option>
+            </select>
+          </td>
+          <td class="p-4 text-right">
+            <a href="order-confirmation.html?orderId=${order.order_number || order.orderId}" target="_blank" class="text-[#4A3426] hover:underline font-bold text-xs">
+              View Invoice
+            </a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function changeOrderStatus(id, newStatus) {
+      const token = localStorage.getItem(adminAuth.sessionKey);
+      try {
+        await fetch('/api/admin/orders/update-status', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ orderId: id, newStatus })
+        });
+      } catch (e) {}
+
+      // Update local storage representation
+      const localOrder = bookstore.orders.find(o => o.orderId === id);
+      if (localOrder) {
+        localOrder.status = newStatus;
+        bookstore.save(bookstore.ordersKey, bookstore.orders);
+      }
+      bookstore.showToast(`Order status updated to ${newStatus}`, 'success');
+    }
+
+    function loadDashboardCatalog() {
+      const tbody = document.getElementById('catalog-table-tbody');
+      if (!tbody) return;
+      document.getElementById('dash-stat-books').textContent = PRODUCTS_DATA.length;
+
+      tbody.innerHTML = PRODUCTS_DATA.map(book => `
+        <tr class="hover:bg-[#F7F3EA]/30 transition-colors">
+          <td class="p-4">
+            <img src="${book.image}" alt="${book.title}" class="w-9 h-12 object-cover rounded shadow-2xs">
+          </td>
+          <td class="p-4 font-editorial font-bold text-base text-[#2D2118]">${book.title}</td>
+          <td class="p-4">${book.author}</td>
+          <td class="p-4"><span class="bg-[#E8DCC8]/60 text-[#2D2118] px-2 py-0.5 rounded text-[11px]">${book.category}</span></td>
+          <td class="p-4 font-bold text-[#4A3426]">${bookstore.formatPrice(book.price)}</td>
+          <td class="p-4 font-semibold text-[#706357]">${book.stock} in stock</td>
+        </tr>
+      `).join('');
+    }
+
+    async function handleCreateProduct(e) {
+      e.preventDefault();
+      const newBook = {
+        id: Date.now(),
+        title: document.getElementById('new-title').value.trim(),
+        author: document.getElementById('new-author').value.trim(),
+        category: document.getElementById('new-category').value,
+        slug: document.getElementById('new-title').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        price: Number(document.getElementById('new-price').value),
+        originalPrice: Math.round(Number(document.getElementById('new-price').value) * 1.2),
+        rating: 5.0,
+        reviewsCount: 1,
+        image: document.getElementById('new-image').value.trim(),
+        inStock: true,
+        stock: Number(document.getElementById('new-stock').value),
+        featured: false,
+        bestSeller: false,
+        language: "Urdu / English",
+        format: "Hardcover",
+        pages: 350,
+        description: "New title added to Namal Book Store."
+      };
+
+      // Try sending to server
+      const token = localStorage.getItem(adminAuth.sessionKey);
+      try {
+        await fetch('/api/admin/products/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(newBook)
+        });
+      } catch (e) {}
+
+      PRODUCTS_DATA.unshift(newBook);
+      loadDashboardCatalog();
+      bookstore.showToast(`"${newBook.title}" added to inventory!`, 'success');
+      e.target.reset();
+    }
+
+    function handleSaveCustomConfig(e) {
+      e.preventDefault();
+      const url = document.getElementById('cfg-url').value.trim();
+      const anon = document.getElementById('cfg-anon').value.trim();
+      localStorage.setItem('namal_supabase_url', url);
+      localStorage.setItem('namal_supabase_anon_key', anon);
+      bookstore.showToast('Client credentials saved successfully.', 'success');
+    }
+  </script>
+</body>
+</html>

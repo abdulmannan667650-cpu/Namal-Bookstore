@@ -1,0 +1,14 @@
+{
+  "name": "namal-book-store",
+  "version": "1.0.0",
+  "description": "NAMAL BOOK STORE - Luxury Editorial E-Commerce Web Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "init-admin": "node scripts/init-admin.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "dotenv": "^16.4.7"
+  }
+}
